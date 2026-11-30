@@ -41,7 +41,7 @@ export const projects: Project[] = [
     title: 'Wanderlust',
     summary: 'An AI travel planner that helps you find the perfect destination for your next trip and discover things to do there.',
     description: 'An AI travel planner that helps you find the perfect destination for your next trip and discover things to do there.',
-    url: 'https://wnderlust.lovable.app/',
+    url: 'https://wanderlust-guide.netlify.app/',
     image: wanderlustImg,
     altText: 'Wanderlust travel app showing personalized destination recommendations with AI-powered suggestions',
     techStack: 'Built using Lovable and Supabase. Integrates with OpenAI for travel recommendations and content, Unsplash for location images, and Google Maps for the origin autocomplete.'
