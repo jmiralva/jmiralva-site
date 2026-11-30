@@ -1,6 +1,7 @@
 // Side projects, newest first. The home page flips through them using `summary`;
 // /projects shows the full `description` and `techStack` (both may contain HTML links).
 import type { ImageMetadata } from 'astro';
+import snappierImg from '../assets/projects/snappier-share-card.png';
 import socialcalImg from '../assets/projects/socialcal-share-card.png';
 import wanderlustImg from '../assets/projects/wanderlust-travel-app.png';
 import platesImg from '../assets/projects/plates-with-p-chicago-restaurant-week-guide.png';
@@ -19,6 +20,15 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: 'Snappier',
+    summary: 'A free Mac menu bar app for screenshots and short screen recordings, with quick annotation.',
+    description: 'A free Mac menu bar app for screenshots and short screen recordings. Capture an area, a window, or the whole screen, mark it up with arrows, shapes, text, numbered markers, and blur, then copy it with one keystroke.',
+    url: 'https://github.com/jmiralva/snappier',
+    image: snappierImg,
+    altText: 'Snappier logo and the tagline "Capture, mark up, and copy in a few keystrokes" beside a sample screenshot annotated with numbered markers, a highlight, a blurred field, and an arrow pointing to a button',
+    techStack: 'Built with Claude Code in Swift, using ScreenCaptureKit for capture and recording and Apple\'s Vision framework for on-device text recognition. The <a href="https://github.com/jmiralva/snappier" target="_blank" rel="noopener noreferrer">source is on GitHub</a>.'
+  },
+  {
     title: 'SocialCal',
     summary: 'Find the best days to meet up with friends.',
     description: 'Find the best days to meet up with friends. Create a calendar, share the link, and see which dates work for the most people. Free, with no sign-up or accounts.',
@@ -31,7 +41,7 @@ export const projects: Project[] = [
     title: 'Wanderlust',
     summary: 'An AI travel planner that helps you find the perfect destination for your next trip and discover things to do there.',
     description: 'An AI travel planner that helps you find the perfect destination for your next trip and discover things to do there.',
-    url: 'https://wnderlust.lovable.app/',
+    url: 'https://wanderlust-guide.netlify.app/',
     image: wanderlustImg,
     altText: 'Wanderlust travel app showing personalized destination recommendations with AI-powered suggestions',
     techStack: 'Built using Lovable and Supabase. Integrates with OpenAI for travel recommendations and content, Unsplash for location images, and Google Maps for the origin autocomplete.'
