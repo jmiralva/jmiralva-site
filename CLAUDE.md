@@ -178,6 +178,7 @@ Netlify automatically builds and deploys when pushing to the main branch:
    }
    ```
 4. It appears automatically in the home page crate and on /projects. The crate shows up to four sleeves at once; any extras wait at the back until someone flips to them
+5. To keep a project on /projects but off the home page crate, add `showOnHome: false` to it
 
 ### Adding a New Testimonial
 Add a testimonial object to the `testimonials` array in `src/data/testimonials.ts`:

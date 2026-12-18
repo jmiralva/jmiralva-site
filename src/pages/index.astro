@@ -5,7 +5,7 @@ import ProjectCrate from '../components/ProjectCrate.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import PostList from '../components/PostList.astro';
 import headshotImg from '../assets/headshot.jpg';
-import { projects } from '../data/projects';
+import { homeProjects } from '../data/projects';
 import { homeTestimonials } from '../data/testimonials';
 import { getSortedPosts } from '../utils/posts';
 
@@ -76,7 +76,7 @@ const recentPosts = (await getSortedPosts()).slice(0, 2);
         <h2 class="section-title" id="projects-heading">Side projects</h2>
         <p class="band-intro">Things I've built for funsies in my spare time.</p>
       </div>
-      <ProjectCrate projects={projects}>
+      <ProjectCrate projects={homeProjects}>
         <p class="band-foot"><a class="more-link" href="/projects/">See all projects</a></p>
       </ProjectCrate>
     </div>

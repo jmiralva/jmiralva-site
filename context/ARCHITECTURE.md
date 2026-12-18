@@ -105,9 +105,11 @@ Content that appears on more than one page lives in `src/data/`, so every page r
   url: 'https://...',
   image: importedImg,
   altText: 'Descriptive alt text',
-  techStack: 'How it was built (may contain HTML links)'
+  techStack: 'How it was built (may contain HTML links)',
+  showOnHome: false  // optional: keeps it off the home page crate (still on /projects)
 }
 ```
+The home page crate uses `homeProjects` (every project without `showOnHome: false`); /projects uses `projects`.
 
 **Testimonials** (`src/data/testimonials.ts`):
 ```typescript

@@ -1,6 +1,8 @@
 // Side projects, newest first. The home page flips through them using `summary`;
 // /projects shows the full `description` and `techStack` (both may contain HTML links).
+// Every project is on both pages unless it sets `showOnHome: false` (then /projects only).
 import type { ImageMetadata } from 'astro';
+import crwGuideImg from '../assets/projects/chicago-restaurant-week-guide-share-card.png';
 import snappierImg from '../assets/projects/snappier-share-card.png';
 import socialcalImg from '../assets/projects/socialcal-share-card.png';
 import wanderlustImg from '../assets/projects/wanderlust-travel-app.png';
@@ -16,9 +18,20 @@ export interface Project {
   image: ImageMetadata;
   altText: string;
   techStack: string;
+  /** Set to false to keep a project off the home page crate (it stays on /projects) */
+  showOnHome?: boolean;
 }
 
 export const projects: Project[] = [
+  {
+    title: 'Chicago Restaurant Week Guide',
+    summary: 'Every Chicago Restaurant Week menu, rated against the regular menu so you can find the deals worth booking.',
+    description: 'An independent guide to Chicago Restaurant Week 2027. It prices every prix fixe menu at 500+ restaurants against the restaurant\'s regular menu and rates the deal. Search, filters, a map and shortlists you can share with friends help you narrow it down to the handful you\'re most excited about.',
+    url: 'https://chicagorestaurantweek.guide/',
+    image: crwGuideImg,
+    altText: 'Chicago Restaurant Week .guide logo on a light blue background beside a ticket that reads "Find your deal" with a three-star Great deal label',
+    techStack: 'Built with Claude Code as an Astro and Svelte site on a Cloudflare Worker, with a D1 database for shortlists and MapLibre for the map. A daily GitHub Actions pipeline uses Claude to read every restaurant\'s menus and match each course to the regular menu. It also has a public MCP server, so AI assistants can look up deals.'
+  },
   {
     title: 'Snappier',
     summary: 'A free Mac menu bar app for screenshots and short screen recordings, with quick annotation.',
@@ -53,7 +66,8 @@ export const projects: Project[] = [
     url: 'https://pwp-chicago-restaurant-week.netlify.app/',
     image: platesImg,
     altText: 'Chicago Restaurant Week 2026 guide showing a curated list of restaurant deals with pricing and menu details',
-    techStack: 'Paige built a spreadsheet breaking down the restaurants, and I used Claude Opus to turn it into a website.'
+    techStack: 'Paige built a spreadsheet breaking down the restaurants, and I used Claude Opus to turn it into a website.',
+    showOnHome: false
   },
   {
     title: 'Job Tracking Workspace',
@@ -62,6 +76,9 @@ export const projects: Project[] = [
     url: 'https://jmiralva.gumroad.com/l/notion-job-search-workspace',
     image: notionImg,
     altText: 'Notion job search workspace dashboard displaying application tracking, interview status, and job listing database',
-    techStack: 'Built entirely in Notion, and uses the <a href="https://savetonotion.so/" target="_blank" rel="noopener noreferrer">Save to Notion</a> Chrome extension to save job listings to a database.'
+    techStack: 'Built entirely in Notion, and uses the <a href="https://savetonotion.so/" target="_blank" rel="noopener noreferrer">Save to Notion</a> Chrome extension to save job listings to a database.',
+    showOnHome: false
   }
 ];
+
+export const homeProjects = projects.filter((project) => project.showOnHome !== false);
