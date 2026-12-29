@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { projects } from '../data/projects';
+import { getProjects } from '../utils/projects';
+
+const projects = await getProjects();
 ---
 
 <BaseLayout

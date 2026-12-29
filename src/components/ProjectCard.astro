@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { Project } from '../data/projects';
+import { inlineMarkdown } from '../utils/markdown';
 
 interface Props extends Project {
   techLabel?: string;
@@ -29,10 +30,10 @@ const sizes = '(max-width: 860px) 100vw, 460px';
     <h2 class="project-title">
       <a class="ink-link" href={url} target="_blank" rel="noopener noreferrer">{title}</a>
     </h2>
-    <p class="project-description" set:html={description}></p>
+    <p class="project-description" set:html={inlineMarkdown(description)}></p>
     <p class="project-tech">
       <span class="project-tech-label">{techLabel}</span>
-      <span set:html={techStack}></span>
+      <span set:html={inlineMarkdown(techStack)}></span>
     </p>
   </div>
 </article>

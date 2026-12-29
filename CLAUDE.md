@@ -56,10 +56,12 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 │   │   └── PostList.astro          # Dated list of blog posts
 │   ├── data/               # Shared content used by several pages
 │   │   ├── projects.ts     # Side projects
-│   │   ├── testimonials.ts # Testimonials (+ which ones the home page features)
 │   │   └── social.ts       # Footer social links and icons
 │   ├── utils/
-│   │   └── posts.ts        # Sorted blog posts and date formatting
+│   │   ├── posts.ts        # Sorted blog posts and date formatting
+│   │   ├── projects.ts     # All projects in order (joins content files and data/projects.ts)
+│   │   ├── testimonials.ts # Testimonials in order, plus the lead and home page picks
+│   │   └── markdown.ts     # Short markdown text to HTML
 │   ├── layouts/
 │   │   ├── BaseLayout.astro    # Shared layout (nav, footer, meta)
 │   │   └── BlogPost.astro      # Blog post layout
@@ -67,10 +69,14 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 │   │   ├── headshot.jpg    # Profile photo
 │   │   └── projects/       # Project screenshots
 │   └── content/
-│       ├── config.ts           # Content collection schema
+│       ├── config.ts           # What each content file must contain
+│       ├── testimonials/       # One YAML file per testimonial
+│       ├── projects/           # One YAML file per project (being moved here)
+│       ├── pages/              # Choices for specific pages
 │       └── blog/               # Markdown blog posts
 │           └── *.md
 ├── public/                 # Static assets (copied to dist/ as-is)
+│   ├── admin/              # The CMS at /admin
 │   ├── styles.css          # Global stylesheet
 │   └── assets/
 │       └── favicons/       # Favicon files
@@ -165,10 +171,11 @@ Netlify automatically builds and deploys when pushing to the main branch:
    ```javascript
    import newProjectImg from '../assets/projects/new-project.png';
    ```
-3. Add a project object to the `projects` array (newest first):
+3. Add a project object to the `projects` array:
    ```javascript
    {
      title: 'Project Name',
+     order: 1, // lowest first; renumber the others, including src/content/projects/
      summary: 'One plain-text sentence for the home page',
      description: 'What it does',
      url: 'https://project-url.com',
@@ -181,18 +188,23 @@ Netlify automatically builds and deploys when pushing to the main branch:
 5. To keep a project on /projects but off the home page crate, add `showOnHome: false` to it
 
 ### Adding a New Testimonial
-Add a testimonial object to the `testimonials` array in `src/data/testimonials.ts`:
-```javascript
-{
-  quote: "What they said about you",
-  snippet: "Optional short excerpt for the home page",
-  name: "Person Name",
-  nameUrl: "https://linkedin.com/in/person",
-  role: "Their Title, Company",  // from when you worked together
-  now: "Current Title, Company"   // optional: only if they've moved on; shows as "Now …"
-}
+Jorge can do this at jmiralva.me/admin. To do it in the files, add `src/content/testimonials/first-last.yaml`:
+```yaml
+name: Person Name
+nameUrl: https://linkedin.com/in/person   # optional
+role: Their Title, Company                # from when you worked together
+now: Current Title, Company               # optional: only if they've moved on; shows as "Now …"
+quote: What they said about you
+snippet: Short excerpt for the home page  # optional
+order: 12                                 # position on /testimonials
 ```
-It appears on /testimonials automatically. To feature it on the home page, add the name to `homeFeaturedNames` in the same file. If a snippet starts or ends mid-sentence, show the cut with "…".
+It appears on /testimonials automatically. The big opening quote and the ones on the home page are picked in `src/content/pages/testimonials.yaml`, by file name without `.yaml`. If a snippet starts or ends mid-sentence, show the cut with "…".
+
+### The CMS (pilot)
+- `/admin` is Sveltia CMS: `public/admin/index.html` loads it and `public/admin/config.yml` defines the forms. Each save is a commit straight to `main`, so **run `git fetch` before editing content**
+- The forms and the checks in `src/content/config.ts` describe the same files. Change both together
+- The CMS version is pinned with an integrity hash in `index.html`. Update both at once
+- So far it covers testimonials and one project (Snappier, in `src/content/projects/`). Other projects are still in `src/data/projects.ts`
 
 ### Adding Optimized Images
 1. Place images in `src/assets/` (NOT `public/`)
@@ -215,7 +227,7 @@ It appears on /testimonials automatically. To feature it on the home page, add t
 
 **Reusable Components**: `ProjectCrate`, `ProjectCard`, `TestimonialCard` and `PostList` accept props, making it easy to add items by updating data arrays.
 
-**Data-Driven Pages**: Projects, testimonials and social links live in `src/data/` as arrays of objects, mapped to components on every page that needs them - no HTML duplication.
+**Data-Driven Pages**: Testimonials live in `src/content/`, and projects (for now) and social links in `src/data/`, mapped to components on every page that needs them - no HTML duplication.
 
 **Image Optimization**: Images in `src/assets/` are automatically converted to WebP, resized, lazy loaded, and cache-busted.
 

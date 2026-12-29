@@ -5,11 +5,13 @@ import ProjectCrate from '../components/ProjectCrate.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import PostList from '../components/PostList.astro';
 import headshotImg from '../assets/headshot.jpg';
-import { homeProjects } from '../data/projects';
-import { homeTestimonials } from '../data/testimonials';
+import { getHomeProjects } from '../utils/projects';
+import { getTestimonials } from '../utils/testimonials';
 import { getSortedPosts } from '../utils/posts';
 
 const recentPosts = (await getSortedPosts()).slice(0, 2);
+const homeProjects = await getHomeProjects();
+const { home: homeTestimonials } = await getTestimonials();
 ---
 
 <BaseLayout

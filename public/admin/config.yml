@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.26.2/schema/sveltia-cms.json
+#
+# The forms at jmiralva.me/admin. What each file must contain is checked by
+# src/content/config.ts, so change both together.
+
+backend:
+  name: github
+  repo: jmiralva/jmiralva-site
+  branch: main
+
+site_url: https://jmiralva.me
+media_folder: /public/images
+public_folder: /images
+
+media_libraries:
+  all:
+    slugify_filename: true
+    max_file_size: 15000000
+    transformations:
+      raster_image:
+        format: webp
+        quality: 90
+        width: 2000
+        height: 2000
+
+# File names use plain letters: José becomes jose
+slug:
+  encoding: ascii
+  clean_accents: true
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: testimonials
+    label: Testimonials
+    label_singular: Testimonial
+    icon: format_quote
+    folder: src/content/testimonials
+    extension: yaml
+    format: yaml
+    create: true
+    identifier_field: name
+    slug: '{{name}}'
+    summary: '{{name}}, {{role}}'
+    reorder: true
+    fields:
+      - { name: name, label: Name }
+      - name: nameUrl
+        label: LinkedIn profile
+        type: url
+        required: false
+        hint: The name links here. Leave empty to show it as plain text.
+      - name: role
+        label: Role when you worked together
+        hint: 'Title, Company. If it changed while you overlapped, use the most senior one.'
+      - name: now
+        label: Role today
+        required: false
+        hint: Only if they've moved on. Shows as "Now …".
+      - { name: quote, label: Full quote, widget: text }
+      - name: snippet
+        label: Short version for the home page
+        widget: text
+        required: false
+        hint: The home page uses the full quote if this is empty. If it starts or ends mid-sentence, show the cut with "…".
+
+  - name: projects
+    label: Projects
+    label_singular: Project
+    icon: album
+    description: Only Snappier is here during the pilot. The other projects move over next.
+    folder: src/content/projects
+    extension: yaml
+    format: yaml
+    create: false
+    delete: false
+    slug: '{{title}}'
+    # Relative to the project files, so the site can optimize these images
+    media_folder: /src/assets/projects
+    public_folder: ../../assets/projects
+    fields:
+      - { name: title, label: Name }
+      - { name: url, label: Link, type: url }
+      - name: summary
+        label: Summary for the home page
+        widget: text
+        hint: One plain sentence.
+      - name: description
+        label: Description for the Projects page
+        widget: markdown
+        buttons: [bold, italic, link]
+        editor_components: []
+      - name: techStack
+        label: How it's built
+        widget: markdown
+        buttons: [bold, italic, link]
+        editor_components: []
+      - { name: image, label: Image, widget: image }
+      - name: altText
+        label: Image description
+        widget: text
+        hint: Describes the image for people using a screen reader.
+      - { name: showOnHome, label: Show on the home page, widget: boolean, default: true }
+      - { name: order, label: Position in the list, widget: number, value_type: int, required: false }
+
+  - name: pages
+    label: Pages
+    icon: web
+    files:
+      - name: testimonials
+        label: Featured testimonials
+        file: src/content/pages/testimonials.yaml
+        fields:
+          - name: lead
+            label: Big opening quote on the Testimonials page
+            widget: relation
+            collection: testimonials
+            value_field: '{{slug}}'
+            display_fields: [name]
+            search_fields: [name]
+          - name: home
+            label: Shown on the home page
+            widget: relation
+            collection: testimonials
+            value_field: '{{slug}}'
+            display_fields: [name]
+            search_fields: [name]
+            multiple: true
+            min: 1
+            max: 3
+            hint: Pick up to three. They appear in this order.

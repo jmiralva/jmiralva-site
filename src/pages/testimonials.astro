@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
-import { leadTestimonial, otherTestimonials } from '../data/testimonials';
+import { getTestimonials } from '../utils/testimonials';
+
+const { lead: leadTestimonial, others: otherTestimonials } = await getTestimonials();
 ---
 
 <BaseLayout
