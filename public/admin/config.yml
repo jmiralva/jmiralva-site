@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.26.2/schema/sveltia-cms.json
 #
 # The forms at jmiralva.me/admin. What each file must contain is checked by
-# src/content/config.ts, so change both together.
+# src/content.config.ts, so change both together.
 
 backend:
   name: github
