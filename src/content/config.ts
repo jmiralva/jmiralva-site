@@ -31,6 +31,8 @@ const testimonials = defineCollection({
     quote: z.string(),
     /** Shorter excerpt for the home page. Show a cut mid-sentence with "…" */
     snippet: z.string().optional(),
+    /** Puts it on the home page, which has room for three (the first three by order) */
+    showOnHome: z.boolean().default(false),
     /** Position on /testimonials, set by dragging in the CMS. New ones go last. */
     order: z.number().optional(),
   }).strict(),
@@ -55,12 +57,11 @@ const projects = defineCollection({
   }).strict(),
 });
 
-/** Choices for the testimonials page and the testimonials on the home page */
+/** Choices for the testimonials page */
 const testimonialPicks = defineCollection({
   loader: glob({ pattern: 'testimonials.yaml', base: './src/content/pages' }),
   schema: z.object({
     lead: reference('testimonials'),
-    home: z.array(reference('testimonials')).min(1),
   }).strict(),
 });
 

@@ -196,9 +196,10 @@ role: Their Title, Company                # from when you worked together
 now: Current Title, Company               # optional: only if they've moved on; shows as "Now …"
 quote: What they said about you
 snippet: Short excerpt for the home page  # optional
+showOnHome: true                          # optional: the home page shows the first three with this
 order: 12                                 # position on /testimonials
 ```
-It appears on /testimonials automatically. The big opening quote and the ones on the home page are picked in `src/content/pages/testimonials.yaml`, by file name without `.yaml`. If a snippet starts or ends mid-sentence, show the cut with "…".
+It appears on /testimonials automatically. The big opening quote is picked in `src/content/pages/testimonials.yaml`, by file name without `.yaml`. If a snippet starts or ends mid-sentence, show the cut with "…".
 
 ### The CMS (pilot)
 - `/admin` is Sveltia CMS: `public/admin/index.html` loads it and `public/admin/config.yml` defines the forms. Each save is a commit straight to `main`, so **run `git fetch` before editing content**
