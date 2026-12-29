@@ -60,7 +60,7 @@ function readDate(value) {
 }
 
 // Code blocks and `code`, each closed by at least as many of the marks that opened it
-const CODE = '^ {0,3}(?<fence>`{3,}|~{3,})[^\\n]*\\n[\\s\\S]*?(?:^ {0,3}\\k<fence>[`~]*[ \\t]*$|(?![\\s\\S]))|(?<!`)(?<ticks>`+)(?!`)[^\\n]*?(?<!`)\\k<ticks>(?!`)';
+const CODE = '^ {0,3}(?<fence>`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n[\\s\\S]*?(?:^ {0,3}\\k<fence>[`~]*[ \\t]*$|(?![\\s\\S]))|(?<!`)(?<ticks>`+)(?!`)[^\\n]*?(?<!`)\\k<ticks>(?!`)';
 
 /** Runs a change on the text, leaving code samples alone */
 function outsideCode(text, change) {
@@ -196,7 +196,9 @@ async function main() {
   const leftover = 'has a comment mark (%% or <!--) in it, so something private might be sent. Take it out and try again. Nothing was sent.';
   if (COMMENT_MARK.test(title)) stop(`The title ${leftover}`);
   if (COMMENT_MARK.test(body.replace(new RegExp(CODE, 'gm'), ''))) stop(`The text ${leftover}`);
-  if (COMMENT_MARK.test(body) && !values['keep-comments-in-code']) stop('A code sample in the post has a comment mark (%% or <!--) in it. If that is meant to be public, add --keep-comments-in-code. Nothing was sent.');
+  const marked = body.split('\n').filter((line) => COMMENT_MARK.test(line)).map((line) => `  ${line.trim()}`).join('\n');
+  if (marked && !values['keep-comments-in-code']) stop(`A code sample in the post has a comment mark (%% or <!--) in it:\n${marked}\nIf the whole sample is meant to be public, add --keep-comments-in-code. Nothing was sent.`);
+  if (marked) notes.push(`Kept these lines, because of --keep-comments-in-code:\n${marked}`);
   const pubDate = readDate(props.pubDate ?? props.date);
 
   console.log(`\nTitle:    ${title}\nAddress:  jmiralva.me/blog/${slug}/ (once published)\nDate:     ${pubDate}\nImages:   ${[...images.keys()].join('\n          ') || 'none'}`);
