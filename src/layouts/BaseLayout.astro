@@ -1,5 +1,6 @@
 ---
-import { socialLinks } from '../data/social';
+import { socialIcons } from '../data/social-icons';
+import { getSiteSettings } from '../utils/pages';
 
 interface Props {
   title: string;
@@ -20,6 +21,8 @@ const {
   publishedTime,
   modifiedTime
 } = Astro.props;
+
+const site = await getSiteSettings();
 
 const navLinks = [
   { href: '/about/', label: 'About' },
@@ -111,16 +114,17 @@ const year = new Date().getFullYear();
 
     <footer class="site-footer">
         <div class="wrap">
-            <h2 class="section-title">Find me across the web</h2>
-            <p class="footer-tagline">Call me beep me if you want to reach me.</p>
+            <h2 class="section-title">{site.footerHeading}</h2>
+            <p class="footer-tagline">{site.footerTagline}</p>
 
             <ul class="social-links">
-                {socialLinks.map((link) => {
+                {site.socialLinks.map((link) => {
                     const external = link.url.startsWith('http');
+                    const icon = socialIcons[link.icon];
                     return (
                         <li>
                             <a href={link.url} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
-                                <svg viewBox={link.icon.viewBox} aria-hidden="true" focusable="false"><path d={link.icon.path} /></svg>
+                                <svg viewBox={icon.viewBox} aria-hidden="true" focusable="false"><path d={icon.path} /></svg>
                                 <span>{link.label}</span>
                             </a>
                         </li>

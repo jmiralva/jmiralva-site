@@ -90,14 +90,15 @@ collections:
     label: Projects
     label_singular: Project
     icon: album
-    description: ★ marks the ones on the home page. Only Snappier is here so far.
+    description: ★ marks the ones on the home page.
     summary: "{{showOnHome | ternary('★ ', '')}}{{title}}"
     folder: src/content/projects
     extension: yaml
     format: yaml
-    create: false
-    delete: false
+    create: true
+    identifier_field: title
     slug: '{{title}}'
+    reorder: true
     # Relative to the project files, so the site can optimize these images
     media_folder: /src/assets/projects
     public_folder: ../../assets/projects
@@ -124,20 +125,119 @@ collections:
         widget: text
         hint: Describes the image for people using a screen reader.
       - { name: showOnHome, label: Show on the home page, widget: boolean, default: true }
-      - { name: order, label: Position in the list, widget: number, value_type: int, required: false }
 
   - name: pages
     label: Pages
     icon: web
     files:
+      - name: home
+        label: Home
+        file: src/content/pages/home.yaml
+        fields:
+          - { name: opening, label: Opening line, widget: text, hint: The large text at the top. }
+          - { name: intro, label: Introduction, widget: text }
+          - { name: aside, label: Second paragraph, widget: text }
+          - name: credits
+            label: Companies line
+            widget: markdown
+            buttons: [bold, italic, link]
+            editor_components: []
+          - name: projects
+            label: Projects section
+            widget: object
+            fields: &section
+              - { name: heading, label: Heading }
+              - { name: intro, label: Intro, widget: text }
+          - { name: testimonials, label: Testimonials section, widget: object, fields: *section }
+          - { name: writing, label: Writing section, widget: object, fields: *section }
+          - &seo
+            name: seo
+            label: Search results and link previews
+            widget: object
+            collapsed: true
+            fields:
+              - { name: title, label: Browser tab title }
+              - { name: description, label: Description, widget: text, hint: One or two sentences. }
+
+      - name: about
+        label: About
+        file: src/content/pages/about.yaml
+        fields:
+          - &title { name: title, label: Page title }
+          - &intro { name: intro, label: Intro line, widget: text }
+          - name: body
+            label: Main text
+            widget: markdown
+            buttons: [bold, italic, link]
+            editor_components: []
+          - { name: asideHeading, label: Heading above the list }
+          - name: asideList
+            label: List
+            label_singular: Item
+            widget: list
+            min: 1
+            field: { name: item, label: Item }
+          - *seo
+
+      - name: projects
+        label: Projects page
+        file: src/content/pages/projects.yaml
+        fields: [*title, *intro, *seo]
+
       - name: testimonials
         label: Testimonials page
         file: src/content/pages/testimonials.yaml
         fields:
+          - *title
+          - *intro
           - name: lead
-            label: Big opening quote on the Testimonials page
+            label: Big opening quote
             widget: relation
             collection: testimonials
             value_field: '{{slug}}'
             display_fields: [name]
             search_fields: [name]
+          - *seo
+
+      - name: blog
+        label: Blog page
+        file: src/content/pages/blog.yaml
+        fields:
+          - *title
+          - { name: intro, label: Intro line, widget: text, hint: Also describes the blog in RSS readers. }
+          - *seo
+
+  - name: settings
+    label: Site settings
+    icon: settings
+    files:
+      - name: site
+        label: Footer and social links
+        file: src/content/settings/site.yaml
+        fields:
+          - { name: footerHeading, label: Footer heading }
+          - { name: footerTagline, label: Footer tagline }
+          - name: socialLinks
+            label: Social links
+            label_singular: Social link
+            widget: list
+            collapsed: true
+            summary: '{{label}}'
+            fields:
+              - { name: label, label: Name }
+              - name: url
+                label: Link
+                pattern: ['^(https?://|mailto:).+', 'Start with https:// or mailto:']
+                hint: For email, use mailto:name@example.com
+              - name: icon
+                label: Icon
+                widget: select
+                options:
+                  - { label: Email, value: email }
+                  - { label: LinkedIn, value: linkedin }
+                  - { label: GitHub, value: github }
+                  - { label: X / Twitter, value: x }
+                  - { label: Instagram, value: instagram }
+                  - { label: Bandcamp, value: bandcamp }
+                  - { label: Goodreads, value: goodreads }
+                  - { label: Apple Music, value: apple-music }

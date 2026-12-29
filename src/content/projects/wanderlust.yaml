@@ -1,0 +1,9 @@
+title: Wanderlust
+url: https://wanderlust-guide.netlify.app/
+summary: An AI travel planner that helps you find the perfect destination for your next trip and discover things to do there.
+description: An AI travel planner that helps you find the perfect destination for your next trip and discover things to do there.
+techStack: Built using Lovable and Supabase. Integrates with OpenAI for travel recommendations and content, Unsplash for location images, and Google Maps for the origin autocomplete.
+image: ../../assets/projects/wanderlust-travel-app.png
+altText: Wanderlust travel app showing personalized destination recommendations with AI-powered suggestions
+showOnHome: true
+order: 4

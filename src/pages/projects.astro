@@ -2,19 +2,21 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../utils/projects';
+import { getProjectsPage } from '../utils/pages';
 
 const projects = await getProjects();
+const page = await getProjectsPage();
 ---
 
 <BaseLayout
-  title="Projects | Jorge Mir Alvarez"
-  description="Side projects and tools built by Jorge Mir Alvarez."
+  title={page.seo.title}
+  description={page.seo.description}
   canonicalURL="https://jmiralva.me/projects/"
 >
   <header class="page-head">
     <div class="wrap">
-      <h1 class="page-title">Projects</h1>
-      <p class="page-intro">Things I've built for funsies in my spare time.</p>
+      <h1 class="page-title">{page.title}</h1>
+      <p class="page-intro">{page.intro}</p>
     </div>
   </header>
 

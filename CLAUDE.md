@@ -31,7 +31,7 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 - **Content**: Markdown for blog posts, Astro components for pages
 - **Styling**: Custom CSS with CSS variables, responsive design using media queries. Riso two-ink print look (see [Design system](context/ARCHITECTURE.md#design-system))
 - **Fonts**: Google Fonts (Bricolage Grotesque for display, Newsreader for body text)
-- **Icons**: Font Awesome Free icons embedded as inline SVGs in `src/data/social.ts` (no icon font loaded)
+- **Icons**: Font Awesome Free icons embedded as inline SVGs in `src/data/social-icons.ts` (no icon font loaded)
 - **Deployment**: Netlify (configured via `netlify.toml`)
 - **Build**: Node.js (npm) with Astro CLI
 
@@ -54,14 +54,14 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 │   │   ├── ProjectCard.astro       # Project row on /projects
 │   │   ├── TestimonialCard.astro   # Testimonial quote
 │   │   └── PostList.astro          # Dated list of blog posts
-│   ├── data/               # Shared content used by several pages
-│   │   ├── projects.ts     # Side projects
-│   │   └── social.ts       # Footer social links and icons
+│   ├── data/
+│   │   └── social-icons.ts # Icons for the footer's social links
 │   ├── utils/
 │   │   ├── posts.ts        # Sorted blog posts and date formatting
-│   │   ├── projects.ts     # All projects in order (joins content files and data/projects.ts)
+│   │   ├── projects.ts     # All projects in order, plus the home page ones
 │   │   ├── testimonials.ts # Testimonials in order, plus the lead and home page picks
-│   │   └── markdown.ts     # Short markdown text to HTML
+│   │   ├── pages.ts        # Each page's text, and the site settings
+│   │   └── markdown.ts     # Markdown text to HTML
 │   ├── layouts/
 │   │   ├── BaseLayout.astro    # Shared layout (nav, footer, meta)
 │   │   └── BlogPost.astro      # Blog post layout
@@ -71,8 +71,9 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 │   └── content/
 │       ├── config.ts           # What each content file must contain
 │       ├── testimonials/       # One YAML file per testimonial
-│       ├── projects/           # One YAML file per project (being moved here)
-│       ├── pages/              # Choices for specific pages
+│       ├── projects/           # One YAML file per project
+│       ├── pages/              # Each page's text (home, about, projects, testimonials, blog)
+│       ├── settings/site.yaml  # Footer text and social links
 │       └── blog/               # Markdown blog posts
 │           └── *.md
 ├── public/                 # Static assets (copied to dist/ as-is)
@@ -99,7 +100,7 @@ npm run preview          # Preview production build locally
 ### Making Changes
 
 **Updating page content:**
-- Edit the relevant `.astro` file in `src/pages/`
+- Edit the page's text in `src/content/pages/` (or at jmiralva.me/admin). The `.astro` files in `src/pages/` hold the layout
 - Changes are automatically reloaded in dev mode
 
 **Writing blog posts:**
@@ -161,31 +162,24 @@ Netlify automatically builds and deploys when pushing to the main branch:
 - Edit the `navLinks` list in `src/layouts/BaseLayout.astro`
 - Changes automatically apply to all pages
 
-### Updating Social Links
-- Edit the `socialLinks` array in `src/data/social.ts` (label, URL, and the icon's SVG path from Font Awesome Free)
-- Changes automatically apply to the footer on all pages
+### Updating Social Links and the Footer
+- Edit `src/content/settings/site.yaml`, or use jmiralva.me/admin
+- Each link's `icon` is a name from `src/data/social-icons.ts`. A new icon goes there (SVG path from Font Awesome Free) and in the "Icon" choices in `public/admin/config.yml`
 
 ### Adding a New Project
-1. Add project image to `src/assets/projects/` (portrait or landscape both work; images sit in a fixed frame)
-2. Import the image in `src/data/projects.ts`:
-   ```javascript
-   import newProjectImg from '../assets/projects/new-project.png';
-   ```
-3. Add a project object to the `projects` array:
-   ```javascript
-   {
-     title: 'Project Name',
-     order: 1, // lowest first; renumber the others, including src/content/projects/
-     summary: 'One plain-text sentence for the home page',
-     description: 'What it does',
-     url: 'https://project-url.com',
-     image: newProjectImg,
-     altText: 'Descriptive alt text for accessibility and SEO',
-     techStack: 'How it was built'
-   }
-   ```
-4. It appears automatically in the home page crate and on /projects. The crate shows up to four sleeves at once; any extras wait at the back until someone flips to them
-5. To keep a project on /projects but off the home page crate, add `showOnHome: false` to it
+Jorge can do this at jmiralva.me/admin. To do it in the files, put the image in `src/assets/projects/` (portrait or landscape both work; images sit in a fixed frame) and add `src/content/projects/project-name.yaml`:
+```yaml
+title: Project Name
+url: https://project-url.com
+summary: One plain-text sentence for the home page
+description: What it does. Markdown, so [links](https://example.com) work
+techStack: How it was built. Also markdown
+image: ../../assets/projects/new-project.png
+altText: Descriptive alt text for accessibility and SEO
+showOnHome: true   # false keeps it on /projects but off the home page
+order: 7           # position; lowest first
+```
+It appears in the home page crate and on /projects. The crate shows up to four sleeves at once; any extras wait at the back until someone flips to them.
 
 ### Adding a New Testimonial
 Jorge can do this at jmiralva.me/admin. To do it in the files, add `src/content/testimonials/first-last.yaml`:
@@ -201,11 +195,11 @@ order: 12                                 # position on /testimonials
 ```
 It appears on /testimonials automatically. The big opening quote is picked in `src/content/pages/testimonials.yaml`, by file name without `.yaml`. If a snippet starts or ends mid-sentence, show the cut with "…".
 
-### The CMS (pilot)
+### The CMS
 - `/admin` is Sveltia CMS: `public/admin/index.html` loads it and `public/admin/config.yml` defines the forms. Each save is a commit straight to `main`, so **run `git fetch` before editing content**
 - The forms and the checks in `src/content/config.ts` describe the same files. Change both together
 - The CMS version is pinned with an integrity hash in `index.html`. Update both at once
-- So far it covers testimonials and one project (Snappier, in `src/content/projects/`). Other projects are still in `src/data/projects.ts`
+- It covers testimonials, projects, page text, the footer and social links. Blog posts, menus and page layout are only in the files
 
 ### Adding Optimized Images
 1. Place images in `src/assets/` (NOT `public/`)
@@ -226,9 +220,9 @@ It appears on /testimonials automatically. The big opening quote is picked in `s
 
 **Shared Layout Component**: `BaseLayout.astro` provides HTML structure, navigation, footer, meta tags, and SEO enhancements for all pages.
 
-**Reusable Components**: `ProjectCrate`, `ProjectCard`, `TestimonialCard` and `PostList` accept props, making it easy to add items by updating data arrays.
+**Reusable Components**: `ProjectCrate`, `ProjectCard`, `TestimonialCard` and `PostList` accept props, making it easy to add items by adding content files.
 
-**Data-Driven Pages**: Testimonials live in `src/content/`, and projects (for now) and social links in `src/data/`, mapped to components on every page that needs them - no HTML duplication.
+**Data-Driven Pages**: Testimonials, projects, page text and social links live in `src/content/`, mapped to components on every page that needs them - no HTML duplication.
 
 **Image Optimization**: Images in `src/assets/` are automatically converted to WebP, resized, lazy loaded, and cache-busted.
 

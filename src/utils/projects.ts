@@ -1,13 +1,15 @@
-import { getCollection } from 'astro:content';
-import { projects as unmoved, type Project } from '../data/projects';
+// Projects live in src/content/projects/, one file each.
+import { getCollection, type CollectionEntry } from 'astro:content';
 
-/** All projects in display order: the ones in src/content/projects/ plus those still in src/data/projects.ts */
+export type Project = CollectionEntry<'projects'>['data'];
+
+/** All projects in display order. New ones without a position go last. */
 export async function getProjects(): Promise<Project[]> {
-  const moved = (await getCollection('projects')).map((entry) => entry.data);
-  return [...moved, ...unmoved].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
+  const projects = (await getCollection('projects')).map((entry) => entry.data);
+  return projects.sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title));
 }
 
 /** Projects for the home page crate */
 export async function getHomeProjects() {
-  return (await getProjects()).filter((project) => project.showOnHome !== false);
+  return (await getProjects()).filter((project) => project.showOnHome);
 }

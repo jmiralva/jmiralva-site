@@ -3,6 +3,7 @@
 // The CMS form for the same files is public/admin/config.yml: change both together.
 import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { socialIconNames } from '../data/social-icons';
 
 const blog = defineCollection({
   type: 'content',
@@ -53,16 +54,65 @@ const projects = defineCollection({
     techStack: z.string(),
     /** False keeps a project off the home page crate (it stays on /projects) */
     showOnHome: z.boolean().default(true),
+    /** Position on /projects and in the crate, set by dragging in the CMS. New ones go last. */
     order: z.number().optional(),
   }).strict(),
 });
 
-/** Choices for the testimonials page */
-const testimonialPicks = defineCollection({
-  loader: glob({ pattern: 'testimonials.yaml', base: './src/content/pages' }),
-  schema: z.object({
-    lead: reference('testimonials'),
-  }).strict(),
+// ---- One file per page, plus site-wide settings ----
+
+/** A collection holding a single file, e.g. src/content/pages/home.yaml */
+const singleFile = <T extends z.ZodRawShape>(folder: string, name: string, shape: T) =>
+  defineCollection({
+    loader: glob({ pattern: `${name}.yaml`, base: `./src/content/${folder}` }),
+    schema: z.object(shape).strict(),
+  });
+
+/** Browser tab title, and the summary shown in search results and link previews */
+const seo = z.object({ title: z.string(), description: z.string() }).strict();
+const section = z.object({ heading: z.string(), intro: z.string() }).strict();
+const pageHeader = { title: z.string(), intro: z.string(), seo };
+
+const homePage = singleFile('pages', 'home', {
+  opening: z.string(),
+  intro: z.string(),
+  aside: z.string(),
+  /** Markdown */
+  credits: z.string(),
+  projects: section,
+  testimonials: section,
+  writing: section,
+  seo,
 });
 
-export const collections = { blog, testimonials, projects, testimonialPicks };
+const aboutPage = singleFile('pages', 'about', {
+  ...pageHeader,
+  /** Markdown */
+  body: z.string(),
+  asideHeading: z.string(),
+  asideList: z.array(z.string()).min(1),
+});
+
+const projectsPage = singleFile('pages', 'projects', pageHeader);
+const blogPage = singleFile('pages', 'blog', pageHeader);
+
+const testimonialsPage = singleFile('pages', 'testimonials', {
+  ...pageHeader,
+  /** The big opening quote */
+  lead: reference('testimonials'),
+});
+
+const siteSettings = singleFile('settings', 'site', {
+  footerHeading: z.string(),
+  footerTagline: z.string(),
+  socialLinks: z.array(z.object({
+    label: z.string(),
+    url: z.string().url(),
+    icon: z.enum(socialIconNames),
+  }).strict()),
+});
+
+export const collections = {
+  blog, testimonials, projects,
+  homePage, aboutPage, projectsPage, testimonialsPage, blogPage, siteSettings,
+};

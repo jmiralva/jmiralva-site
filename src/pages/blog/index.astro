@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
 import { getSortedPosts } from '../../utils/posts';
+import { getBlogPage } from '../../utils/pages';
 
 const posts = await getSortedPosts();
 
@@ -11,17 +12,18 @@ const postsByYear = years.map((year) => ({
   year,
   posts: posts.filter((post) => post.data.pubDate.getUTCFullYear() === year),
 }));
+const page = await getBlogPage();
 ---
 
 <BaseLayout
-  title="Blog | Jorge Mir Alvarez"
-  description="Thoughts and musings on product management, technology, and more."
+  title={page.seo.title}
+  description={page.seo.description}
   canonicalURL="https://jmiralva.me/blog/"
 >
   <header class="page-head">
     <div class="wrap">
-      <h1 class="page-title">Blog</h1>
-      <p class="page-intro">Infrequent reflections on software, life, culture, and whatever is on my mind.</p>
+      <h1 class="page-title">{page.title}</h1>
+      <p class="page-intro">{page.intro}</p>
     </div>
   </header>
 

@@ -1,16 +1,22 @@
 import { Marked } from 'marked';
 
-const inline = new Marked({
+const marked = new Marked({
   renderer: {
-    // Links in project text go to other sites, so they open in a new tab
+    // Links to other sites open in a new tab
     link({ href, tokens }) {
       const url = href.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${this.parser.parseInline(tokens)}</a>`;
+      const newTab = /^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${url}"${newTab}>${this.parser.parseInline(tokens)}</a>`;
     },
   },
 });
 
 /** Turns a short piece of markdown (links, bold, italics) into HTML, without a <p> around it */
 export function inlineMarkdown(text: string) {
-  return inline.parseInline(text.trim(), { async: false });
+  return marked.parseInline(text.trim(), { async: false });
+}
+
+/** Turns markdown with several paragraphs into HTML */
+export function blockMarkdown(text: string) {
+  return marked.parse(text.trim(), { async: false });
 }

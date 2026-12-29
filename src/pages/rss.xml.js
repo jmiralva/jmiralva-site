@@ -1,8 +1,10 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import { getBlogPage } from '../utils/pages';
 
 export async function GET(context) {
   const posts = await getCollection('blog');
+  const page = await getBlogPage();
 
   // Sort posts by date (newest first)
   const sortedPosts = posts.sort((a, b) =>
@@ -11,7 +13,7 @@ export async function GET(context) {
 
   return rss({
     title: 'Jorge Mir Alvarez | Blog',
-    description: 'Infrequent reflections on software, life, culture, and whatever is on my mind',
+    description: page.intro.replace(/\.$/, ''),
     site: context.site,
     items: sortedPosts.map((post) => ({
       title: post.data.title,

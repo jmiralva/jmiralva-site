@@ -1,0 +1,9 @@
+title: SocialCal
+url: https://socialcal.rsvp/
+summary: Find the best days to meet up with friends.
+description: Find the best days to meet up with friends. Create a calendar, share the link, and see which dates work for the most people. Free, with no sign-up or accounts.
+techStack: Built with Claude Code on Cloudflare Pages with Pages Functions and a D1 database for the API.
+image: ../../assets/projects/socialcal-share-card.png
+altText: SocialCal logo and the tagline "Turn 'we should hang out' into an actual date" beside a month calendar with friends' available days tallied and the 18th circled
+showOnHome: true
+order: 3

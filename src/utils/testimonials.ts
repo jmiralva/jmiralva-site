@@ -1,7 +1,8 @@
 // Testimonials live in src/content/testimonials/, one file each. Which one leads
 // /testimonials is in src/content/pages/testimonials.yaml. The home page shows the first
 // three with `showOnHome: true`.
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { getTestimonialsPage } from './pages';
 
 export type Testimonial = Omit<CollectionEntry<'testimonials'>['data'], 'order' | 'showOnHome'>;
 
@@ -10,12 +11,11 @@ export async function getTestimonials() {
   entries.sort((a, b) =>
     (a.data.order ?? Infinity) - (b.data.order ?? Infinity) || a.id.localeCompare(b.id));
 
-  const picks = await getEntry('testimonialPicks', 'testimonials');
-  if (!picks) throw new Error('Missing src/content/pages/testimonials.yaml');
+  const page = await getTestimonialsPage();
 
   // Fails the build with a clear message if the lead testimonial was deleted or renamed
-  const lead = entries.find((entry) => entry.id === picks.data.lead.id);
-  if (!lead) throw new Error(`src/content/pages/testimonials.yaml picks "${picks.data.lead.id}", but there is no such testimonial`);
+  const lead = entries.find((entry) => entry.id === page.lead.id);
+  if (!lead) throw new Error(`src/content/pages/testimonials.yaml picks "${page.lead.id}", but there is no such testimonial`);
 
   return {
     lead: lead.data,

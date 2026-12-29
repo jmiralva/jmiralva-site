@@ -1,0 +1,27 @@
+footerHeading: Find me across the web
+footerTagline: Call me beep me if you want to reach me.
+socialLinks:
+  - label: Email
+    url: mailto:jorge@jmiralva.me
+    icon: email
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/jmiralva/
+    icon: linkedin
+  - label: GitHub
+    url: https://github.com/jmiralva
+    icon: github
+  - label: Twitter
+    url: https://twitter.com/jmiralva
+    icon: x
+  - label: Instagram
+    url: https://www.instagram.com/jmiralva/
+    icon: instagram
+  - label: Bandcamp
+    url: https://bandcamp.com/jmiralva
+    icon: bandcamp
+  - label: Goodreads
+    url: https://www.goodreads.com/user/show/80876056-jorge-mir-alvarez
+    icon: goodreads
+  - label: Apple Music
+    url: https://music.apple.com/profile/jmiralva
+    icon: apple-music

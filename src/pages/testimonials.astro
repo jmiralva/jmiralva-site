@@ -2,19 +2,21 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TestimonialCard from '../components/TestimonialCard.astro';
 import { getTestimonials } from '../utils/testimonials';
+import { getTestimonialsPage } from '../utils/pages';
 
 const { lead: leadTestimonial, others: otherTestimonials } = await getTestimonials();
+const page = await getTestimonialsPage();
 ---
 
 <BaseLayout
-  title="Testimonials | Jorge Mir Alvarez"
-  description="What colleagues and collaborators say about working with Jorge Mir Alvarez."
+  title={page.seo.title}
+  description={page.seo.description}
   canonicalURL="https://jmiralva.me/testimonials/"
 >
   <header class="page-head">
     <div class="wrap">
-      <h1 class="page-title">Testimonials</h1>
-      <p class="page-intro">Nice things people have said about me or what it's like to work with me.</p>
+      <h1 class="page-title">{page.title}</h1>
+      <p class="page-intro">{page.intro}</p>
     </div>
   </header>
 

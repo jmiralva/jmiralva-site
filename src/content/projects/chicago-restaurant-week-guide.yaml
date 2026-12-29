@@ -1,0 +1,9 @@
+title: Chicago Restaurant Week Guide
+url: https://chicagorestaurantweek.guide/
+summary: Every Chicago Restaurant Week menu, rated against the regular menu so you can find the deals worth booking.
+description: An independent guide to Chicago Restaurant Week 2027. It prices every prix fixe menu at 500+ restaurants against the restaurant's regular menu and rates the deal. Search, filters, a map and shortlists you can share with friends help you narrow it down to the handful you're most excited about.
+techStack: Built with Claude Code as an Astro and Svelte site on a Cloudflare Worker, with a D1 database for shortlists and MapLibre for the map. A daily GitHub Actions pipeline uses Claude to read every restaurant's menus and match each course to the regular menu. It also has a public MCP server, so AI assistants can look up deals.
+image: ../../assets/projects/chicago-restaurant-week-guide-share-card.png
+altText: Chicago Restaurant Week .guide logo on a light blue background beside a ticket that reads "Find your deal" with a three-star Great deal label
+showOnHome: true
+order: 1

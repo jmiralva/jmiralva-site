@@ -1,0 +1,9 @@
+title: Job Tracking Workspace
+url: https://jmiralva.gumroad.com/l/notion-job-search-workspace
+summary: A complete job tracking workspace for candidates applying to jobs.
+description: A complete job tracking workspace for candidates applying to jobs. Candidates can track job applications, interviews, updates to their processes, from a centralized space. The project is available as pay-what-you-want on Gumroad.
+techStack: Built entirely in Notion, and uses the [Save to Notion](https://savetonotion.so/) Chrome extension to save job listings to a database.
+image: ../../assets/projects/notion-job-search-workspace.png
+altText: Notion job search workspace dashboard displaying application tracking, interview status, and job listing database
+showOnHome: false
+order: 6

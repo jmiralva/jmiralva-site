@@ -8,15 +8,18 @@ import headshotImg from '../assets/headshot.jpg';
 import { getHomeProjects } from '../utils/projects';
 import { getTestimonials } from '../utils/testimonials';
 import { getSortedPosts } from '../utils/posts';
+import { getHomePage } from '../utils/pages';
+import { inlineMarkdown } from '../utils/markdown';
 
 const recentPosts = (await getSortedPosts()).slice(0, 2);
 const homeProjects = await getHomeProjects();
 const { home: homeTestimonials } = await getTestimonials();
+const page = await getHomePage();
 ---
 
 <BaseLayout
-  title="Jorge Mir Alvarez | Product Manager"
-  description="Jorge Mir Alvarez is a Spanish-born product manager based in Chicago, helping organizations deliver digital product experiences that delight users and drive results."
+  title={page.seo.title}
+  description={page.seo.description}
   canonicalURL="https://jmiralva.me/"
 >
   <!-- Structured Data: Person Schema -->
@@ -47,9 +50,9 @@ const { home: homeTestimonials } = await getTestimonials();
       </h1>
 
       <div class="hero-intro">
-        <p class="hero-lede">I've used a lot of software. I help build the good kind.</p>
-        <p>Hi! I'm Jorge, a Spanish-born product manager based in Chicago. I'm a firm believer that collaboration is the best path forward, software is awesome, and ice cream is the best dessert.</p>
-        <p class="hero-aside">I help organizations big and small identify opportunities to improve their business and deliver digital product experiences that delight users and drive results.</p>
+        <p class="hero-lede">{page.opening}</p>
+        <p>{page.intro}</p>
+        <p class="hero-aside">{page.aside}</p>
       </div>
 
       <div class="hero-cover">
@@ -66,7 +69,7 @@ const { home: homeTestimonials } = await getTestimonials();
             </div>
           </div>
         </div>
-        <p class="credit-line"><strong>Product work for</strong> Twitter/X, Mailchimp, Zapier, CoverWallet, and Postlight.</p>
+        <p class="credit-line" set:html={inlineMarkdown(page.credits)}></p>
         <p class="hero-more"><a class="more-link" href="/about/">More about me</a></p>
       </div>
     </div>
@@ -75,8 +78,8 @@ const { home: homeTestimonials } = await getTestimonials();
   <section class="band" aria-labelledby="projects-heading">
     <div class="wrap">
       <div class="band-head">
-        <h2 class="section-title" id="projects-heading">Side projects</h2>
-        <p class="band-intro">Things I've built for funsies in my spare time.</p>
+        <h2 class="section-title" id="projects-heading">{page.projects.heading}</h2>
+        <p class="band-intro">{page.projects.intro}</p>
       </div>
       <ProjectCrate projects={homeProjects}>
         <p class="band-foot"><a class="more-link" href="/projects/">See all projects</a></p>
@@ -87,8 +90,8 @@ const { home: homeTestimonials } = await getTestimonials();
   <section class="band" aria-labelledby="testimonials-heading">
     <div class="wrap">
       <div class="band-head">
-        <h2 class="section-title" id="testimonials-heading">Testimonials</h2>
-        <p class="band-intro">Nice things people have said about me or what it's like to work with me.</p>
+        <h2 class="section-title" id="testimonials-heading">{page.testimonials.heading}</h2>
+        <p class="band-intro">{page.testimonials.intro}</p>
       </div>
       <ul class="quote-grid quote-grid--three">
         {homeTestimonials.map((testimonial) => (
@@ -102,8 +105,8 @@ const { home: homeTestimonials } = await getTestimonials();
   <section class="band" aria-labelledby="writing-heading">
     <div class="wrap split">
       <div>
-        <h2 class="section-title" id="writing-heading">Writing</h2>
-        <p class="band-intro">Infrequent reflections on software, life, culture, and whatever is on my mind.</p>
+        <h2 class="section-title" id="writing-heading">{page.writing.heading}</h2>
+        <p class="band-intro">{page.writing.intro}</p>
       </div>
       <div>
         <PostList posts={recentPosts} />
