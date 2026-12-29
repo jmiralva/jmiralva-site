@@ -59,27 +59,33 @@ function readDate(value) {
   return date.toISOString().slice(0, 10);
 }
 
-const CODE = '^(?:```|~~~)[\\s\\S]*?^(?:```|~~~)[^\\n]*$|`[^`\\n]+`';
+// Code blocks and `code`, each closed by at least as many of the marks that opened it
+const CODE = '^ {0,3}(?<fence>`{3,}|~{3,})[^\\n]*\\n[\\s\\S]*?(?:^ {0,3}\\k<fence>[`~]*[ \\t]*$|(?![\\s\\S]))|(?<!`)(?<ticks>`+)(?!`)[^\\n]*?(?<!`)\\k<ticks>(?!`)';
 
 /** Runs a change on the text, leaving code samples alone */
-const outsideCode = (text, change) =>
-  text.split(new RegExp(`(${CODE})`, 'm')).map((part, i) => (i % 2 ? part : change(part))).join('');
+function outsideCode(text, change) {
+  let result = '';
+  let from = 0;
+  for (const match of text.matchAll(new RegExp(CODE, 'gm'))) {
+    result += change(text.slice(from, match.index)) + match[0];
+    from = match.index + match[0].length;
+  }
+  return result + change(text.slice(from));
+}
+
+const COMMENT_MARK = /%%|<!--/;
 
 /**
  * Takes out Obsidian (%% … %%) and HTML comments, which may be private. Comments and code
  * are matched together, so a comment goes whole even when it has code inside it.
+ * Anything this misses is caught by the check for leftover marks before sending.
  */
 function removeComments(text, onRemove) {
-  const result = text.replace(new RegExp(`%%[\\s\\S]*?%%|<!--[\\s\\S]*?-->|${CODE}`, 'gm'), (match) => {
+  return text.replace(new RegExp(`%%[\\s\\S]*?%%|<!--[\\s\\S]*?-->|${CODE}`, 'gm'), (match) => {
     if (!/^(%%|<!--)/.test(match)) return match;
     onRemove();
     return '';
   });
-  outsideCode(result, (part) => {
-    if (/%%|<!--/.test(part)) stop('The post has a comment (%% or <!--) that is never closed, so I can\'t tell what is private. Close it or take it out. Nothing was sent.');
-    return part;
-  });
-  return result;
 }
 
 /** Finds an image in the post's folder, or anywhere in the same Obsidian vault. Never outside them. */
@@ -121,7 +127,7 @@ const IMAGE = /\.(png|jpe?g|webp|gif|svg|avif|tiff?|heic)$/i;
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { description: { type: 'string' }, 'dry-run': { type: 'boolean' } },
+    options: { description: { type: 'string' }, 'dry-run': { type: 'boolean' }, 'keep-comments-in-code': { type: 'boolean' } },
   });
   if (!positionals.length) stop('Which file? For example: npm run post -- "My post.md"');
 
@@ -132,16 +138,13 @@ async function main() {
 
   // Title: the file's own title, else its opening "# heading", else the file name.
   // The site shows the title above the post, so the heading comes out of the text.
-  let body = rawBody.trim();
+  let body = removeComments(rawBody, () => notes.push('Left out a comment (%% … %% or <!-- … -->)')).trim();
   const heading = body.match(/^# +(.+?)[ \t#]*(?:\n|$)/);
   const headingText = heading?.[1].replace(/[*_`]/g, '').trim();
   const title = String(props.title || headingText || path.basename(file).replace(/\.\w+$/, '')).trim();
   if (heading && plain(headingText) === plain(title)) body = body.slice(heading[0].length).trim();
   const slug = slugify(title);
   if (!slug) stop('The title needs at least one letter or number, to make the page address.');
-  if (!body) stop('The file has no text besides its title.');
-
-  body = removeComments(body, () => notes.push('Left out a comment (%% … %% or <!-- … -->)')).trim();
   if (!body) stop('The file has no text besides its title.');
 
   // Images: find each one, and point the post at the copy on the site
@@ -189,6 +192,11 @@ async function main() {
   const known = ['title', 'description', 'pubDate', 'date', 'draft'];
   const ignored = Object.keys(props).filter((key) => !known.includes(key));
   if (ignored.length) notes.push(`Left out these properties: ${ignored.join(', ')}`);
+  // Last check on everything that would be public. Whatever was missed above stops here.
+  const leftover = 'has a comment mark (%% or <!--) in it, so something private might be sent. Take it out and try again. Nothing was sent.';
+  if (COMMENT_MARK.test(title)) stop(`The title ${leftover}`);
+  if (COMMENT_MARK.test(body.replace(new RegExp(CODE, 'gm'), ''))) stop(`The text ${leftover}`);
+  if (COMMENT_MARK.test(body) && !values['keep-comments-in-code']) stop('A code sample in the post has a comment mark (%% or <!--) in it. If that is meant to be public, add --keep-comments-in-code. Nothing was sent.');
   const pubDate = readDate(props.pubDate ?? props.date);
 
   console.log(`\nTitle:    ${title}\nAddress:  jmiralva.me/blog/${slug}/ (once published)\nDate:     ${pubDate}\nImages:   ${[...images.keys()].join('\n          ') || 'none'}`);
@@ -209,6 +217,7 @@ async function main() {
     description = (await ask.question('\nDescription, one sentence. It shows under the title on the blog page and in search results.\n(Press Return to skip): ')).trim();
     ask.close();
   }
+  if (COMMENT_MARK.test(description)) stop(`The description ${leftover}`);
   if (!description) notes.push('No description yet. You can add one in the editor');
 
   const top = yaml.dump({ title, description }, { lineWidth: -1 });
