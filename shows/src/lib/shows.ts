@@ -32,11 +32,12 @@ export async function getShows(): Promise<Show[]> {
       if (!hit) throw new Error(`Show "${id}" names the ${type} "${ref.id}", but there is no file for it.`);
       return hit;
     };
-    if (!data.title && !data.festival && !data.headliners.length) throw new Error(`Show "${id}" needs headliners, a title or a festival.`);
+    // Exactly one: the CMS form only shows one of them, so saving there would drop the others
+    if ([data.event, data.festival, data.headliners.length].filter(Boolean).length !== 1) throw new Error(`Show "${id}" needs one of these, and only one: headliners, an event or a festival.`);
     const date = data.date.toISOString().slice(0, 10);
     const [year, month, day] = date.split('-').map(Number);
     return {
-      id, date, year, month, day, kind: data.kind, title: data.title,
+      id, date, year, month, day, kind: data.kind, title: data.event,
       festival: data.festival && find('festival', data.festival),
       headliners: data.headliners.map((r) => find('artist', r)),
       openers: data.openers.map((r) => find('artist', r)),

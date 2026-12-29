@@ -11,7 +11,7 @@ const shows = defineCollection({
   schema: z.object({
     date: z.date(),
     kind: z.enum(['music', 'festival', 'comedy', 'theater', 'talk']),
-    title: z.string().optional(), // for plays and named events, where the title leads
+    event: z.string().optional(), // the name of a play or event with no headliner. Not called `title`: the CMS fills in a blank `title` by itself
     festival: reference('festivals').optional(),
     headliners: z.array(reference('artists')).default([]),
     openers: z.array(reference('artists')).default([]),

@@ -211,15 +211,16 @@ order: 12                                 # position on /testimonials
 It appears on /testimonials automatically. The big opening quote is picked in `src/content/pages/testimonials.yaml`, by file name without `.yaml`. If a snippet starts or ends mid-sentence, show the cut with "…".
 
 ### Adding a Show
-shows.jmiralva.me lives in `shows/`, with its own `package.json` and Netlify site (`jmiralva-shows`). Jorge tells Claude about a show; Claude adds it, looks up the links, checks the build, and publishes on Jorge's word. Past shows only.
+shows.jmiralva.me lives in `shows/`, with its own `package.json` and Netlify site (`jmiralva-shows`). Jorge adds shows at jmiralva.me/admin, or tells Claude about one; Claude adds it, looks up the links, checks the build, and publishes on Jorge's word. Past shows only.
 
 Add `shows/src/content/shows/YYYY-MM-DD-name.yaml`:
 ```yaml
 date: 2026-03-05
 kind: "music"                 # music, festival, comedy, theater or talk
-title: "Hamilton"             # optional: for plays and named events, where the title leads
-festival: "festival-file"     # festivals only
 headliners: ["lcd-soundsystem"]
+# or, in place of headliners (the build stops unless there is exactly one of the three):
+# event: "Hamilton"           # plays and named events. Everyone on the bill goes in openers
+# festival: "festival-file"   # festivals
 openers: ["automatic"]        # optional
 lineup: ["artist-file"]       # festivals: every act seen
 venues: ["byline-bank-aragon-ballroom"]
@@ -228,14 +229,16 @@ venues: ["byline-bank-aragon-ballroom"]
 - Artist: `name`, `spotify`, `appleMusic`. Check that each link is the right artist. `music: false` hides the links (comedians, writers)
 - Venue: `name`, `city`, `address`, plus `closed: true` or `nameNow` if they apply
 - Festival: `name`, `website`
+- Shows added in the CMS are named by date and kind (`2026-03-05-music.yaml`) and leave music links empty if Jorge doesn't have them. Fill the gaps when asked
 - Check with `cd shows && npm run build`. To see it, run `npm run dev -- --port 4322` in `shows/`
 - Never add who Jorge went with, seats, prices or order details: the repo is public
 
 ### The CMS
 - `/admin` is Sveltia CMS: `public/admin/index.html` loads it and `public/admin/config.yml` defines the forms. Each save is a commit straight to `main`, so **run `git fetch` before editing content**
-- The forms and the checks in `src/content.config.ts` describe the same files. Change both together
+- The forms and the checks in `src/content.config.ts` (`shows/src/content.config.ts` for shows) describe the same files. Change both together
+- Don't name a content field `title` if it can be empty: the CMS lists fill it in with the file name
 - The CMS version is pinned with an integrity hash in `index.html`. Update both at once
-- It covers blog posts, testimonials, projects, page text, the footer and social links. Menus and page layout are only in the files
+- It covers blog posts, testimonials, projects, page text, the footer and social links, plus the shows site's shows, artists, venues and festivals. Artists can't be deleted there, since a show could lose its only name. Menus and page layout are only in the files
 
 ### Adding Optimized Images
 1. Place images in `src/assets/` (NOT `public/`)

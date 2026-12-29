@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.26.2/schema/sveltia-cms.json
 #
 # The forms at jmiralva.me/admin. What each file must contain is checked by
-# src/content.config.ts, so change both together.
+# src/content.config.ts (and shows/src/content.config.ts for the shows site), so
+# change both together.
 
 backend:
   name: github
@@ -284,3 +285,172 @@ collections:
                   - { label: Bandcamp, value: bandcamp }
                   - { label: Goodreads, value: goodreads }
                   - { label: Apple Music, value: apple-music }
+
+# shows.jmiralva.me, the separate site in shows/
+collection_groups:
+  - name: shows_site
+    label: shows.jmiralva.me
+    collections:
+      - name: shows
+        label: Shows
+        label_singular: Show
+        icon: confirmation_number
+        description: Past shows only. Anyone can read these files, so leave out who you went with, seats and prices.
+        folder: shows/src/content/shows
+        extension: yaml
+        format: yaml
+        create: true
+        identifier_field: date
+        # Not the headliner's name: some shows have none, and the CMS puts random letters in its place
+        slug: '{{date}}-{{kind}}'
+        # Only one of event, festival and headliners is ever filled in: see the conditions below
+        summary: '{{date}} · {{event}}{{festival}}{{headliners}} · {{venues}}'
+        sortable_fields:
+          fields: [date]
+          default: { field: date, direction: descending }
+        view_filters:
+          - { label: Music, field: kind, pattern: music }
+          - { label: Festivals, field: kind, pattern: festival }
+          - { label: Comedy, field: kind, pattern: comedy }
+          - { label: Theater, field: kind, pattern: theater }
+          - { label: Talks, field: kind, pattern: talk }
+        fields:
+          - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+          - name: kind
+            label: Kind
+            widget: select
+            default: music
+            options:
+              - { label: Music, value: music }
+              - { label: Festival, value: festival }
+              - { label: Comedy, value: comedy }
+              - { label: Theater, value: theater }
+              - { label: Talk, value: talk }
+          - name: festival
+            label: Festival
+            widget: relation
+            collection: festivals
+            value_field: '{{slug}}'
+            display_fields: [name]
+            search_fields: [name]
+            condition: { field: kind, eq: festival }
+          - name: lineup
+            label: Acts seen
+            widget: relation
+            collection: artists
+            multiple: true
+            required: false
+            value_field: '{{slug}}'
+            display_fields: [name]
+            search_fields: [name]
+            condition: { field: kind, eq: festival }
+          - name: headliners
+            label: Headliners
+            widget: relation
+            collection: artists
+            multiple: true
+            required: false
+            value_field: '{{slug}}'
+            display_fields: [name]
+            search_fields: [name]
+            hint: Leave empty for a play or a named event.
+            condition: { field: kind, ne: festival }
+          # Asked for only when there's no headliner, so every show has one or the other
+          - name: event
+            label: Name of the play or event
+            hint: Not needed once there's a headliner.
+            condition:
+              all:
+                - { field: kind, ne: festival }
+                - { field: headliners, empty: true }
+          - name: openers
+            label: Openers
+            widget: relation
+            collection: artists
+            multiple: true
+            required: false
+            value_field: '{{slug}}'
+            display_fields: [name]
+            search_fields: [name]
+            hint: For a named event, everyone on the bill.
+            condition: { field: kind, ne: festival }
+          - name: venues
+            label: Venue
+            widget: relation
+            collection: venues
+            multiple: true
+            min: 1
+            value_field: '{{slug}}'
+            display_fields: [name]
+            search_fields: [name, city]
+            hint: Usually one. Some festivals use several.
+
+      - name: artists
+        label: Artists
+        label_singular: Artist
+        icon: artist
+        folder: shows/src/content/artists
+        extension: yaml
+        format: yaml
+        create: true
+        # Deleting a show's only headliner would leave it nameless and stop the site from building
+        delete: false
+        identifier_field: name
+        slug: '{{name}}'
+        summary: '{{name}}'
+        sortable_fields: [name]
+        fields:
+          - { name: name, label: Name }
+          - name: music
+            label: Musician
+            widget: boolean
+            default: true
+            required: false
+            hint: Turn off for comedians, writers and speakers. They don't get music links.
+          - name: spotify
+            label: Spotify link
+            required: false
+            pattern: ['^https://open\.spotify\.com/artist/.+', 'Use the link to the artist on Spotify, starting with https://open.spotify.com/artist/']
+            hint: "In Spotify: Share, then Copy link to artist. Fine to leave empty."
+            condition: { field: music, eq: true }
+          - name: appleMusic
+            label: Apple Music link
+            required: false
+            pattern: ['^https://music\.apple\.com/.+', 'Use the link to the artist on Apple Music, starting with https://music.apple.com/']
+            hint: Fine to leave empty.
+            condition: { field: music, eq: true }
+
+      - name: venues
+        label: Venues
+        label_singular: Venue
+        icon: location_on
+        folder: shows/src/content/venues
+        extension: yaml
+        format: yaml
+        create: true
+        identifier_field: name
+        slug: '{{name}}'
+        summary: '{{name}}, {{city}}'
+        sortable_fields: [name, city]
+        fields:
+          - { name: name, label: Name, hint: What it was called when you went. }
+          - { name: city, label: City, hint: 'Written like the others, such as Chicago, IL.' }
+          - { name: address, label: Address, required: false, hint: The map link uses this. }
+          - { name: nameNow, label: Name today, required: false, hint: Only if it has been renamed since. }
+          - { name: closed, label: Closed for good, widget: boolean, default: false, required: false }
+
+      - name: festivals
+        label: Festivals
+        label_singular: Festival
+        icon: festival
+        folder: shows/src/content/festivals
+        extension: yaml
+        format: yaml
+        create: true
+        identifier_field: name
+        slug: '{{name}}'
+        summary: '{{name}}'
+        sortable_fields: [name]
+        fields:
+          - { name: name, label: Name, hint: 'Without the year, since one festival covers every year.' }
+          - { name: website, label: Website, type: url, required: false }
