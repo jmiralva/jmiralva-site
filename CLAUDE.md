@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [Writing blog posts](#writing-blog-posts)
 - [Adding a project](#adding-a-new-project)
 - [Adding a testimonial](#adding-a-new-testimonial)
+- [Adding a show](#adding-a-show)
 - [Updating navigation](#updating-navigation)
 - [Adding optimized images](#adding-optimized-images)
 - [Local development](#local-development)
@@ -76,6 +77,7 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 │       ├── settings/site.yaml  # Footer text and social links
 │       └── blog/               # Markdown blog posts
 │           └── *.md
+├── shows/                  # shows.jmiralva.me: a separate Astro project (see "Adding a Show")
 ├── scripts/
 │   └── post.mjs            # npm run post: sends a markdown file to the site as a draft
 ├── public/                 # Static assets (copied to dist/ as-is)
@@ -173,6 +175,7 @@ Netlify automatically builds and deploys when pushing to the main branch:
 ### Updating Navigation
 - Edit the `navLinks` list in `src/layouts/BaseLayout.astro`
 - Changes automatically apply to all pages
+- The shows site has its own copy of the nav in `shows/src/layouts/Base.astro`. Change both together
 
 ### Updating Social Links and the Footer
 - Edit `src/content/settings/site.yaml`, or use jmiralva.me/admin
@@ -206,6 +209,27 @@ showOnHome: true                          # optional: the home page shows the fi
 order: 12                                 # position on /testimonials
 ```
 It appears on /testimonials automatically. The big opening quote is picked in `src/content/pages/testimonials.yaml`, by file name without `.yaml`. If a snippet starts or ends mid-sentence, show the cut with "…".
+
+### Adding a Show
+shows.jmiralva.me lives in `shows/`, with its own `package.json` and Netlify site (`jmiralva-shows`). Jorge tells Claude about a show; Claude adds it, looks up the links, checks the build, and publishes on Jorge's word. Past shows only.
+
+Add `shows/src/content/shows/YYYY-MM-DD-name.yaml`:
+```yaml
+date: 2026-03-05
+kind: "music"                 # music, festival, comedy, theater or talk
+title: "Hamilton"             # optional: for plays and named events, where the title leads
+festival: "festival-file"     # festivals only
+headliners: ["lcd-soundsystem"]
+openers: ["automatic"]        # optional
+lineup: ["artist-file"]       # festivals: every act seen
+venues: ["byline-bank-aragon-ballroom"]
+```
+- Artists, venues and festivals are file names without `.yaml` from `artists/`, `venues/` and `festivals/` in `shows/src/content/`. Add a file for anyone new; the build fails if a name has no file
+- Artist: `name`, `spotify`, `appleMusic`. Check that each link is the right artist. `music: false` hides the links (comedians, writers)
+- Venue: `name`, `city`, `address`, plus `closed: true` or `nameNow` if they apply
+- Festival: `name`, `website`
+- Check with `cd shows && npm run build`. To see it, run `npm run dev -- --port 4322` in `shows/`
+- Never add who Jorge went with, seats, prices or order details: the repo is public
 
 ### The CMS
 - `/admin` is Sveltia CMS: `public/admin/index.html` loads it and `public/admin/config.yml` defines the forms. Each save is a commit straight to `main`, so **run `git fetch` before editing content**

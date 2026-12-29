@@ -53,7 +53,7 @@ All pages use `BaseLayout.astro` (`src/layouts/BaseLayout.astro`) which provides
 
 **Footer**:
 - Printed in riso blue with a thin pink stripe on top
-- Eight social links with inline SVG icons, read from `src/data/social.ts`
+- Eight social links with inline SVG icons, listed in `src/content/settings/site.yaml`
 - Copyright year is generated at build time
 
 **Script slots**:
@@ -94,37 +94,12 @@ The site uses component-based architecture for repeated UI patterns:
 
 ### Data-Driven Pages
 
-Content that appears on more than one page lives in `src/data/`, so every page reads from one source:
+Text and lists live in `src/content/`, one YAML file per item or page. `src/content.config.ts` checks each file at build time, and `public/admin/config.yml` defines the matching forms at /admin. Change both together.
 
-**Projects** (`src/data/projects.ts`), newest first:
-```typescript
-{
-  title: 'Project Name',
-  summary: 'One plain-text sentence for the home page',
-  description: 'Full description (may contain HTML links)',
-  url: 'https://...',
-  image: importedImg,
-  altText: 'Descriptive alt text',
-  techStack: 'How it was built (may contain HTML links)',
-  showOnHome: false  // optional: keeps it off the home page crate (still on /projects)
-}
-```
-The home page crate uses `homeProjects` (every project without `showOnHome: false`); /projects uses `projects`.
-
-**Testimonials** (`src/data/testimonials.ts`):
-```typescript
-{
-  quote: "Full testimonial text",
-  snippet: "Optional shorter excerpt for the home page",
-  name: "Person Name",
-  nameUrl: "https://...",
-  role: "Title, Company"
-}
-```
-- `leadTestimonialName` picks the big opening quote on /testimonials
-- `homeFeaturedNames` picks the snippets on the home page (a misspelled name fails the build with a clear message)
-
-**Social links** (`src/data/social.ts`): label, URL and Font Awesome icon path for each footer link.
+- **Projects** (`src/content/projects/`): shown by `order`, lowest first. `showOnHome: false` keeps one off the home page crate. `description` and `techStack` are markdown. Read through `src/utils/projects.ts`
+- **Testimonials** (`src/content/testimonials/`): shown by `order`. The home page takes the first three with `showOnHome: true`. Read through `src/utils/testimonials.ts`
+- **Page text** (`src/content/pages/`): home, about, projects, testimonials (including the big opening quote, `lead`) and blog. Read through `src/utils/pages.ts`
+- **Footer and social links** (`src/content/settings/site.yaml`): each link's `icon` names a shape in `src/data/social-icons.ts`
 
 **Why this pattern**:
 - No HTML duplication - data is mapped to components
@@ -184,6 +159,8 @@ The site ships very little JavaScript:
 
 Blog posts use Astro's content collections for type safety and organization:
 
+Drafts (`draft: true`) are filtered out in `getSortedPosts()` in `src/utils/posts.ts`, except when running the site locally. Every page and the RSS feed must get posts through that function. `draft` is required because the CMS treats a post without it as a draft. `scripts/post.mjs` (`npm run post`) turns a markdown file into a draft.
+
 **Content collection** (`src/content.config.ts`):
 ```typescript
 const blog = defineCollection({
@@ -192,6 +169,7 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    draft: z.boolean(),
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
   }),
@@ -204,6 +182,7 @@ const blog = defineCollection({
 title: 'Post Title'
 description: 'Brief description for SEO'
 pubDate: 2025-01-17
+draft: false
 heroImage: '/path/to/image.jpg'  # optional
 ---
 
@@ -229,6 +208,17 @@ Post content in markdown...
 - RSS feed at `/rss.xml`
 
 ---
+
+### Shows Site
+
+`shows/` is a separate Astro project for shows.jmiralva.me, built by a second Netlify site (`jmiralva-shows`) with `shows` as its base directory. Netlify installs only the packages in `shows/`.
+
+- **Data**: `shows/src/content/`, one YAML file per show, artist, venue and festival. `shows/src/content.config.ts` checks them
+- **Shared with the main site**: the footer reads `src/content/settings/site.yaml` and `src/data/social-icons.ts`. The nav is a copy, so change both layouts together
+- **Rebuilds**: the `ignore` line in `shows/netlify.toml` skips a build when nothing the site uses has changed. If it starts reading another main-site file, add that file there
+- **`tsconfigRaw` in `shows/astro.config.mjs`**: stops the build loading the main site's `tsconfig.json`, which needs packages that aren't installed there. To test a build as Netlify does it, use a copy of the repo with no `node_modules` at the top level
+- **Timeline** (`shows/src/lib/timeline.ts`): the page keeps the length of the fully open list, and the script opens the shows near the middle of the screen as you scroll. With reduced motion, everything stays open
+- **Test in Safari as well as Chrome**: Safari cut off a two-line title that Chrome showed correctly
 
 ### Design System
 
@@ -345,7 +335,7 @@ The site looks like it was printed on a small two-color risograph press. Tokens 
 **File organization**:
 - Pages in `src/pages/` (auto-routed)
 - Reusable components in `src/components/`
-- Shared data (projects, testimonials, social links) in `src/data/`
+- Content (projects, testimonials, page text, social links) in `src/content/`
 - Helpers (blog post sorting and dates) in `src/utils/`
 - Layouts in `src/layouts/`
 - Blog content in `src/content/blog/`
