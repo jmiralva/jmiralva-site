@@ -216,7 +216,9 @@ Post content in markdown...
 - **Data**: `shows/src/content/`, one YAML file per show, artist, venue and festival. `shows/src/content.config.ts` checks them
 - **Shared with the main site**: the footer reads `src/content/settings/site.yaml` and `src/data/social-icons.ts`. The nav is a copy, so change both layouts together
 - **Rebuilds**: the `ignore` line in `shows/netlify.toml` skips a build when nothing the site uses has changed. If it starts reading another main-site file, add that file there
-- **`tsconfigRaw` in `shows/astro.config.mjs`**: stops the build loading the main site's `tsconfig.json`, which needs packages that aren't installed there. To test a build as Netlify does it, use a copy of the repo with no `node_modules` at the top level
+- **`tsconfig` in `shows/astro.config.mjs`**: stops the build loading the main site's `tsconfig.json`, which needs packages that aren't installed there. To test a build as Netlify does it, use a copy of the repo with no `node_modules` at the top level
+- **`cssTarget` in `shows/astro.config.mjs`**: without it, Astro 7 rewrites the phone layout's rules in a newer form that iPhones older than iOS 16.4 ignore
+- **Node version**: `shows/.nvmrc`. Netlify looks for it in the base directory, so the main site's file doesn't apply
 - **Timeline** (`shows/src/lib/timeline.ts`): the page keeps the length of the fully open list, and the script opens the shows near the middle of the screen as you scroll. With reduced motion, everything stays open
 - **Test in Safari as well as Chrome**: Safari cut off a two-line title that Chrome showed correctly
 

@@ -1,5 +1,6 @@
-import { defineCollection, reference, z } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 import { socialIconNames } from '../../src/data/social-icons';
 
 const files = (folder: string) => glob({ pattern: '*.yaml', base: `./src/content/${folder}` });
@@ -24,8 +25,8 @@ const artists = defineCollection({
   schema: z.object({
     name: z.string(),
     music: z.boolean().default(true), // false hides the music links (comedians, writers)
-    spotify: z.string().url().optional(),
-    appleMusic: z.string().url().optional(),
+    spotify: z.url().optional(),
+    appleMusic: z.url().optional(),
   }).strict(),
 });
 
@@ -42,7 +43,7 @@ const venues = defineCollection({
 
 const festivals = defineCollection({
   loader: files('festivals'),
-  schema: z.object({ name: z.string(), website: z.string().url().optional() }).strict(),
+  schema: z.object({ name: z.string(), website: z.url().optional() }).strict(),
 });
 
 /* The footer's text and links: jmiralva.me's own settings file, so both sites always match */
@@ -51,7 +52,7 @@ const siteSettings = defineCollection({
   schema: z.object({
     footerHeading: z.string(),
     footerTagline: z.string(),
-    socialLinks: z.array(z.object({ label: z.string(), url: z.string().url(), icon: z.enum(socialIconNames) })),
+    socialLinks: z.array(z.object({ label: z.string(), url: z.url(), icon: z.enum(socialIconNames) })),
   }),
 });
 

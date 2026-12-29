@@ -34,7 +34,7 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 - **Fonts**: Google Fonts (Bricolage Grotesque for display, Newsreader for body text)
 - **Icons**: Font Awesome Free icons embedded as inline SVGs in `src/data/social-icons.ts` (no icon font loaded)
 - **Deployment**: Netlify (configured via `netlify.toml`)
-- **Build**: Node.js (npm) with Astro CLI. `.nvmrc` sets the Node version Netlify builds with; Astro 7 needs 22.23.4 or later
+- **Build**: Node.js (npm) with Astro CLI. `.nvmrc` sets the Node version Netlify builds with; Astro 7 needs 22.23.4 or later. The shows site has its own (`shows/.nvmrc`)
 
 ## Site Structure
 
