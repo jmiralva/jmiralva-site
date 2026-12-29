@@ -46,6 +46,49 @@ output:
   omit_empty_optional_fields: true
 
 collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Post
+    icon: edit_note
+    description: Drafts stay off the site, but anyone can read them in the GitHub repo.
+    folder: src/content/blog
+    extension: md
+    format: yaml-frontmatter
+    create: true
+    identifier_field: title
+    slug: '{{title}}'
+    summary: "{{draft | ternary('Draft: ', '')}}{{title}}"
+    sortable_fields:
+      fields: [pubDate, title]
+      default: { field: pubDate, direction: descending }
+    fields:
+      - { name: title, label: Title, hint: 'Changing this later keeps the page address the same.' }
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: true
+        required: false
+        hint: Turn this off and save to publish.
+      - { name: pubDate, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: '{{now}}' }
+      - name: description
+        label: Description
+        widget: text
+        required: false
+        hint: One sentence. Shows under the title on the blog page and in search results. Without it, search engines pick their own text.
+      - { name: body, label: Text, widget: markdown }
+      - name: heroImage
+        label: Picture for link previews
+        widget: image
+        required: false
+        hint: Shows when the post is shared. The site's usual picture is used if this is empty.
+      - name: updatedDate
+        label: Updated on
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+        hint: Only for a real update to an older post. Search engines see this, readers don't.
+
   - name: testimonials
     label: Testimonials
     label_singular: Testimonial

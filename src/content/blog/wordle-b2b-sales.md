@@ -2,6 +2,7 @@
 title: 'What doing the Wordle every day taught me about B2B Sales'
 description: 'Obviously nothing, but there are some lessons and reflections that I think are applicable to product development work and problem solving generally.'
 pubDate: 2024-11-01
+draft: false
 ---
 
 **The importance of reviewing and reflection**

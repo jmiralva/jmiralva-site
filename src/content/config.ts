@@ -9,10 +9,17 @@ const blog = defineCollection({
   type: 'content',
   schema: z.object({
     title: z.string(),
-    description: z.string(),
+    /** Shows under the title on the blog page, and in search results */
+    description: z.string().default(''),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    /** Picture for link previews, e.g. /images/photo.webp */
     heroImage: z.string().optional(),
+    /**
+     * Drafts only show when running the site locally. Required, because the CMS
+     * treats a post without it as a draft and would unpublish it on the next save.
+     */
+    draft: z.boolean(),
   }),
 });
 

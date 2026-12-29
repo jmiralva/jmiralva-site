@@ -2,6 +2,7 @@
 title: 'On product managers as editors and refining taste'
 description: ''
 pubDate: 2024-06-11
+draft: false
 ---
 
 In a [recent episode](https://www.nytimes.com/2024/04/23/opinion/ezra-klein-podcast-adam-moss.html) of The Ezra Klein Show, Ezra Klein has a conversation with former magazine editor Adam Moss about the role of editors and editing in the creative process. Editing, they argue, is the practice of pushing some thing, some creation to be the best version it can be. And editors help others get themselves and their work there — from good to great.

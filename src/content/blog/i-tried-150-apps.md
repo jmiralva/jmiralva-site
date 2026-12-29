@@ -2,6 +2,7 @@
 title: 'I tried 150 Apps to stay relevant as a product manager'
 description: ''
 pubDate: 2020-02-07
+draft: false
 ---
 
 _This post originally appeared on the now defunct [Postlight](https://web.archive.org/web/20230609023943/https://postlight.com/insights/i-tried-150-apps-to-stay-relevant-as-a-product-manager) blog._

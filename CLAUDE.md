@@ -76,6 +76,8 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 │       ├── settings/site.yaml  # Footer text and social links
 │       └── blog/               # Markdown blog posts
 │           └── *.md
+├── scripts/
+│   └── post.mjs            # npm run post: sends a markdown file to the site as a draft
 ├── public/                 # Static assets (copied to dist/ as-is)
 │   ├── admin/              # The CMS at /admin
 │   ├── styles.css          # Global stylesheet
@@ -104,19 +106,29 @@ npm run preview          # Preview production build locally
 - Changes are automatically reloaded in dev mode
 
 **Writing blog posts:**
-1. Create a new `.md` file in `src/content/blog/`
-2. Add frontmatter:
-   ```markdown
-   ---
-   title: 'Post Title'
-   description: 'Brief description'
-   pubDate: 2025-12-23
-   heroImage: '/path/to/image.jpg'  # optional
-   ---
+Jorge writes in Obsidian or iA Writer. To send a file to the site as a draft:
+```bash
+npm run post -- "My post.md"             # a name in Jorge's Posts folder, or a full path
+npm run post -- "My post.md" --dry-run   # shows the result, sends nothing
+```
+- It uses the file's opening `# heading` (or its file name) as the title, copies in images, and pushes only that draft to `main`. Add `--description "One sentence"` when running it for Jorge, with Jorge's wording or approval
+- Jorge publishes by turning off Draft at jmiralva.me/admin. Don't publish a post unless Jorge asks
+- After that the site's copy is the real one. Changes to the original file don't carry over
+- The Posts folder is set per computer with `git config blog.postsFolder "/path"`. It isn't in the repo
 
-   Your markdown content here...
-   ```
-3. Save and the post will appear on the blog index
+To write one directly, add a `.md` file in `src/content/blog/`:
+```markdown
+---
+title: 'Post Title'
+description: 'Brief description'   # optional
+pubDate: 2025-12-23
+draft: false                       # required: true keeps it off the site
+heroImage: '/images/photo.webp'    # optional: picture for link previews
+---
+
+Your markdown content here...
+```
+Drafts show when running the site locally, marked "Draft:". They stay off the built site, but anyone can read them in the public GitHub repo.
 
 **Modifying shared layout:**
 - Edit `src/layouts/BaseLayout.astro` to change nav, footer, or meta tags
@@ -199,7 +211,7 @@ It appears on /testimonials automatically. The big opening quote is picked in `s
 - `/admin` is Sveltia CMS: `public/admin/index.html` loads it and `public/admin/config.yml` defines the forms. Each save is a commit straight to `main`, so **run `git fetch` before editing content**
 - The forms and the checks in `src/content/config.ts` describe the same files. Change both together
 - The CMS version is pinned with an integrity hash in `index.html`. Update both at once
-- It covers testimonials, projects, page text, the footer and social links. Blog posts, menus and page layout are only in the files
+- It covers blog posts, testimonials, projects, page text, the footer and social links. Menus and page layout are only in the files
 
 ### Adding Optimized Images
 1. Place images in `src/assets/` (NOT `public/`)

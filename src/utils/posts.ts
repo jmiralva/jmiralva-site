@@ -1,8 +1,8 @@
 import { getCollection } from 'astro:content';
 
-/** All blog posts, newest first */
+/** Blog posts, newest first. Drafts only show when running the site locally (npm run dev). */
 export async function getSortedPosts() {
-  const posts = await getCollection('blog');
+  const posts = await getCollection('blog', ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
