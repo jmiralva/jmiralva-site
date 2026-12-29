@@ -1,0 +1,15 @@
+---
+import type { Kind } from '../lib/shows';
+interface Props { kind: Kind | 'mask' }
+const { kind } = Astro.props;
+// "fill" is printed in pink slightly out of register with the ink outline, like the main site
+const art: Record<Kind | 'mask', { fill?: string; line: string }> = {
+  music: { fill: 'M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', line: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' },
+  festival: { fill: 'M12 7L2.5 21h19z', line: 'M12 7L2.5 21h19zM12 12.5L8.5 21M12 12.5L15.5 21M12 7V2l4.5 1.5L12 5' },
+  comedy: { fill: 'M12 1.500a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0v-4a4 4 0 0 1 4-4z', line: 'M12 1.500a4 4 0 0 1 4 4v4a4 4 0 0 1-8 0v-4a4 4 0 0 1 4-4zM4.500 11a7.500 7.500 0 0 0 15 0M12 18.500V22M8 22h8' },
+  theater: { fill: 'M4 4c5 2 11 2 16 0v8c0 5-4 9-8 9s-8-4-8-9z', line: 'M4 4c5 2 11 2 16 0v8c0 5-4 9-8 9s-8-4-8-9zM7.500 10.500h2.500M14 10.500h2.500M8.500 14.500c2 2.500 5 2.500 7 0' },
+  mask: { fill: 'M5 8c3-.5 5-2 7-2s4 1.500 7 2v6c0 3-4 5-7 5s-7-2-7-5z', line: 'M5 8c3-.5 5-2 7-2s4 1.500 7 2v6c0 3-4 5-7 5s-7-2-7-5zM5 9.500H3.500a2 2 0 0 0-2 2c0 2 1.500 3.500 4 3.500M19 9.500h1.500a2 2 0 0 1 2 2c0 2-1.500 3.500-4 3.500M9 11h6M9 14h6' },
+  talk: { fill: 'M3 4h18v12H11l-5 5v-5H3z', line: 'M3 4h18v12H11l-5 5v-5H3zM7.500 8.500h9M7.500 12h5' },
+};
+---
+<svg class:list={['icon', `icon-${kind}`]} viewBox="0 0 24 24" aria-hidden="true" focusable="false">{art[kind].fill && <path class="fill" d={art[kind].fill} />}<path d={art[kind].line} /></svg>

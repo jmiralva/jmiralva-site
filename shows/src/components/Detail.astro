@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Row from './Row.astro';
+import { linkIcons } from '../lib/link-icons';
+import { plural, span, type Show } from '../lib/shows';
+interface Props { name: string; shows: Show[]; verb: string; note?: string; links?: { label: string; href?: string }[]; full?: boolean; focus?: string }
+const { name, shows, verb, note, links = [], full = false, focus } = Astro.props;
+const real = links.filter((l) => l.href);
+const summary = `${verb} ${plural(shows.length, 'time')}, ${span(shows)}`;
+---
+<Base title={`${name} | Shows I’ve been to`} description={`${name}: ${summary}. Part of Jorge Mir Alvarez’s list of live shows.`}>
+  <h1>{name}</h1>
+  <p class="sub">{summary}</p>
+  {note && <p class="note">{note}</p>}
+  {real.length > 0 && <ul class="links" role="list">{real.map((l) => {
+    const icon = linkIcons[l.label];
+    return <li><a href={l.href}>{icon && <svg viewBox={icon.viewBox} aria-hidden="true" focusable="false"><path d={icon.path} /></svg>}<span>{l.label}</span></a></li>;
+  })}</ul>}
+  <ul class="rows detail" role="list">{shows.map((s) => <Row show={s} year full={full} focus={focus} />)}</ul>
+</Base>

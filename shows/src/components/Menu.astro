@@ -1,0 +1,14 @@
+---
+/* A filter menu. Touch screens get the phone's own picker (the select); with a mouse, a list in the site's style.
+   lib/menu.ts keeps the two in step. */
+interface Props { name: string; label: string; any: string; options: { value: string; text: string; count: number }[] }
+const { name, label, any, options } = Astro.props;
+const all = [{ value: '', text: any, count: 0 }, ...options];
+---
+<div class="menu" data-menu={name}>
+  <button type="button" class="seg" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls={`menu-${name}`} aria-label={label}><span class="now">{any}</span><svg viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1.500 1.500L6 6l4.500-4.500" /></svg></button>
+  <select aria-label={label}>{all.map((o) => <option value={o.value}>{o.text}{o.count > 0 && ` (${o.count})`}</option>)}</select>
+  <ul id={`menu-${name}`} role="listbox" aria-label={label} hidden>
+    {all.map((o, i) => <li role="option" id={`menu-${name}-${i}`} data-value={o.value} aria-selected={i === 0 ? 'true' : 'false'}><span>{o.text}</span>{o.count > 0 && <i>{o.count}</i>}</li>)}
+  </ul>
+</div>

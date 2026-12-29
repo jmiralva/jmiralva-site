@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import Detail from '../../components/Detail.astro';
+import { getShows } from '../../lib/shows';
+export async function getStaticPaths() {
+  const shows = await getShows();
+  return (await getCollection('artists')).map((a) => ({
+    params: { id: a.id },
+    props: { id: a.id, artist: a.data, shows: shows.filter((s) => [...s.headliners, ...s.openers, ...s.lineup].some((x) => x.id === a.id)) },
+  })).filter((p) => p.props.shows.length);
+}
+const { id, artist, shows } = Astro.props;
+---
+<Detail name={artist.name} shows={shows} verb="Seen" focus={id} links={[{ label: 'Spotify', href: artist.spotify }, { label: 'Apple Music', href: artist.appleMusic }]} />

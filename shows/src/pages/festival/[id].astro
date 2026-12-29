@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import Detail from '../../components/Detail.astro';
+import { getShows } from '../../lib/shows';
+export async function getStaticPaths() {
+  const shows = await getShows();
+  return (await getCollection('festivals')).map((f) => ({
+    params: { id: f.id }, props: { festival: f.data, shows: shows.filter((s) => s.festival?.id === f.id) },
+  })).filter((p) => p.props.shows.length);
+}
+const { festival, shows } = Astro.props;
+---
+<Detail name={festival.name} shows={shows} verb="Been" full links={[{ label: 'Website', href: festival.website }]} />

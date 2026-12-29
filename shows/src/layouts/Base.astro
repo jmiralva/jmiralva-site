@@ -1,0 +1,72 @@
+---
+import '../styles/global.css';
+import Footer from '../components/Footer.astro';
+interface Props { title: string; description: string; home?: boolean }
+const { title, description, home = false } = Astro.props;
+// Same nav as jmiralva.me. If a page is added there (src/layouts/BaseLayout.astro), add it here too.
+const site = 'https://jmiralva.me';
+const navLinks = [
+  { href: `${site}/about/`, label: 'About' },
+  { href: `${site}/projects/`, label: 'Projects' },
+  { href: `${site}/testimonials/`, label: 'Testimonials' },
+  { href: `${site}/blog/`, label: 'Blog' },
+];
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/og-image.jpg', Astro.site).href; // rebuilt with project_info/og-card/render.sh shows
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={url}>
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicons/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content={url}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={image}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Shows I’ve been to: Jorge’s photo beside drawings of a music note, tent, microphone, theater mask and speech bubble">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body class:list={[{ home }]}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-nav">
+    <div class="wrap">
+      <a href={`${site}/`} class="wordmark">jmiralva</a>
+      <nav aria-label="Main">
+        <ul class="nav-links" role="list">{/* Safari only announces a list without bullets if it has this role */}
+          {navLinks.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+          <li><a href="/" aria-current={home ? 'page' : 'true'}>Shows</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    {!home && <nav class="back" aria-label="Back to the list"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H4M11 5l-7 7 7 7" /></svg><span>All shows</span></a></nav>}
+    <slot />
+  </main>
+  <Footer />
+  <script is:inline>
+    // "and 12 more" disappears once opened, so keyboard focus moves on to the first name it revealed
+    document.addEventListener('toggle', (event) => {
+      const at = document.activeElement;
+      if (event.target.open && (at === document.body || event.target.contains(at))) event.target.querySelector('a')?.focus({ preventScroll: true });
+    }, true);
+  </script>
+  {!home && <script is:inline>
+    // Tell the list to pick up where the visitor left it (see lib/timeline.ts)
+    document.querySelector('.back a').addEventListener('click', () => { try { sessionStorage.setItem('return', '1'); } catch {} });
+  </script>}
+</body>
+</html>

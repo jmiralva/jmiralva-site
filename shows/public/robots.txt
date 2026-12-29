@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shows.jmiralva.me/sitemap-index.xml

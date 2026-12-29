@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { MONTHS, cityName, type Show } from '../lib/shows';
+interface Props { show: Show; year?: boolean; full?: boolean; focus?: string }
+const { show: s, year = false, full = false, focus } = Astro.props;
+
+const lead: { name: string; href?: string }[] = s.festival ? [s.festival] : s.title ? [{ name: s.title }] : s.headliners;
+const label = { music: '', festival: '', comedy: 'Comedy', theater: 'Theater', talk: 'Talk' }[s.kind];
+const intro = s.festival ? 'saw' : label ? `${label}, with` : 'with';
+// On an artist's own page, name them first so they aren't hidden behind "and 12 more"
+const acts = [...(s.festival ? s.lineup : s.openers)].sort((a, b) => Number(b.id === focus) - Number(a.id === focus));
+const first = full || acts.length < 6 ? acts : acts.slice(0, 4);
+const rest = acts.slice(first.length);
+const words = [...lead.map((l) => l.name), ...acts.map((a) => a.name), ...s.venues.map((v) => v.name), s.city, s.date, MONTHS[s.month - 1], label, s.kind].join(' ');
+---
+<li class="row" data-date={s.date} data-city={s.city} data-kind={s.kind} data-words={words}>
+  <time class="date" datetime={s.date}>{MONTHS[s.month - 1]} {s.day}{year && `, ${s.year}`}</time>
+  <div class="who">
+    <div class="lead">{lead.map((l, i) => (
+      <span class="name">{i === 0 && <Icon kind={s.kind} />}{l.href ? <a class="n" href={l.href}>{l.name}</a> : <span class="n">{l.name}</span>}{i < lead.length - 1 && <span class="comma">, </span>}</span>
+    ))}</div>
+    {acts.length > 0
+      ? <div class="acts">{intro} {first.map((a, i) => <>{i > 0 && ', '}<a href={a.href}>{a.name}</a></>)}{rest.length > 0 && <details><summary>and {rest.length} more</summary>{rest.map((a, i) => <>{i > 0 && ', '}<a href={a.href}>{a.name}</a></>)}</details>}</div>
+      : label && <div class="acts">{label}</div>}
+  </div>
+  <div class="venue">{s.venues.map((v, i) => <>{i > 0 && ', '}<a href={v.href}>{v.name}</a></>)}</div>
+  <div class="city">{cityName(s.city)}</div>
+</li>

@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import Detail from '../../components/Detail.astro';
+import { getShows } from '../../lib/shows';
+export async function getStaticPaths() {
+  const shows = await getShows();
+  return (await getCollection('venues')).map((v) => ({
+    params: { id: v.id }, props: { venue: v.data, shows: shows.filter((s) => s.venues.some((x) => x.id === v.id)) },
+  })).filter((p) => p.props.shows.length);
+}
+const { venue, shows } = Astro.props;
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${venue.name}, ${venue.address ?? venue.city}`)}`;
+---
+<Detail name={venue.name} shows={shows} verb="Been" note={[venue.address ?? venue.city, venue.nameNow && `Now called ${venue.nameNow}`, venue.closed && 'Now closed'].filter(Boolean).join('. ')} links={[{ label: 'Google Maps', href: map }]} />

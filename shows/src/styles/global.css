@@ -1,0 +1,209 @@
+/* Same paper, inks and typefaces as jmiralva.me. Pink is decoration only, never text. */
+:root {
+  --paper: #FBFBF8; --ink: #1E2735; --soft: #435060; --blue: #0078BF; --pink: #FF48B0;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --text: "Newsreader", Georgia, serif;
+  --gutter: clamp(16px, 4vw, 48px);
+  --year: clamp(70px, 14vw, 172px);
+  --icon: 36px; /* room for the icon to the left of a name */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; } /* keeps links reached by keyboard out from under the bar */
+body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.45 var(--text); overflow-anchor: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: var(--blue); text-underline-offset: .16em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter); }
+.wrap { width: 100%; }
+main { flex: 1 0 auto; overflow-x: clip; } /* long names can't widen the page before timeline.ts fits them */
+.skip { position: absolute; left: -9999px; z-index: 20; padding: 8px 12px; background: var(--ink); color: #fff; }
+.skip:focus { left: 8px; top: 8px; }
+
+/* Copied from jmiralva.me's nav (public/styles.css), so moving between the two feels like one site */
+.site-nav { border-bottom: 1.5px solid var(--ink); }
+.site-nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.wordmark { padding: 8px 0; font: 700 1.2rem/1.45 var(--display); font-variation-settings: "wdth" 85; color: var(--ink); text-decoration: none; }
+.wordmark:hover { color: var(--blue); }
+.nav-links { display: flex; gap: clamp(16px, 3vw, 32px); }
+.nav-links a { display: inline-block; padding: 10px 0; font: 500 1.0625rem/1.45 var(--display); color: var(--ink); text-decoration: none; text-underline-offset: .3em; }
+.nav-links a:hover { color: var(--blue); text-decoration: underline 2px; }
+.nav-links a[aria-current] { text-decoration: underline 3px; }
+@media (max-width: 520px) {
+  .site-nav .wrap { flex-direction: column; align-items: flex-start; gap: 0; padding-top: 8px; padding-bottom: 4px; }
+  .site-nav nav { width: 100%; }
+  .nav-links { justify-content: space-between; gap: 6px; max-width: 420px; } /* five links have to fit a small phone */
+  .nav-links a { font-size: clamp(.875rem, 4vw, 1.0625rem); }
+  .wordmark { padding-bottom: 0; }
+}
+h1 { font: 800 clamp(38px, 6.4vw, 80px)/.98 var(--display); letter-spacing: -.03em; margin: 30px 0 10px; text-wrap: balance; overflow-wrap: break-word; }
+.sub { margin: 0; font-size: 20px; }
+.note { margin: 6px 0 0; color: var(--soft); }
+.links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 12px; }
+.links a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.links span { text-decoration: underline; }
+.links svg { width: 20px; height: 20px; fill: var(--ink); }
+.links a:hover svg { fill: var(--blue); }
+
+/* Copied from jmiralva.me's footer */
+.site-footer { position: relative; z-index: 10; margin-top: 7px; padding: clamp(56px, 8vw, 96px) 0 28px; background: var(--blue); color: #fff; }
+.site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: -7px; height: 7px; background: var(--pink); }
+.site-footer h2 { margin: 0; font: 750 clamp(2.25rem, 5vw, 3.5rem)/1 var(--display); font-variation-settings: "wdth" 80, "opsz" 96; letter-spacing: -.01em; }
+.site-footer a { color: #fff; }
+.site-footer :focus-visible { outline-color: #fff; }
+.footer-tagline { margin: 14px 0 0; }
+.social-links { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: 32px; }
+.social-links a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 600 1.0625rem var(--display); text-decoration: none; }
+.social-links a:hover span { text-decoration: underline 2px; text-underline-offset: .2em; }
+.social-links svg { flex: none; width: 20px; height: 20px; fill: currentColor; }
+.colophon { margin-top: clamp(48px, 7vw, 80px); padding-top: 16px; border-top: 1.5px solid rgba(255, 255, 255, .7); font-size: .95rem; }
+.colophon p { margin: 0; }
+@media (max-width: 520px) { /* icons only, in one row; names stay for screen readers */
+  .social-links { justify-content: space-between; gap: 0; }
+  .social-links a { justify-content: center; width: 40px; height: 40px; min-height: 40px; }
+  .social-links svg { width: 24px; height: 24px; }
+  .social-links span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Way back to the list, always in reach above the name */
+.back { position: sticky; top: 0; z-index: 9; margin-top: 22px; padding: 10px 0; background: var(--paper); }
+.back + h1 { margin-top: 6px; }
+.back a { display: inline-flex; align-items: center; gap: 8px; font: 700 18px/1.2 var(--display); color: var(--ink); text-decoration: none; }
+.back span { border-bottom: 3px solid var(--pink); }
+.back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.back a:hover { color: var(--blue); }
+
+/* Icons */
+.icon { width: 21px; height: 21px; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon .fill { fill: var(--pink); stroke: none; transform: translate(2px, 2px); }
+
+/* Filters (only shown when scripts run) */
+html:not(.js) #controls { display: none; }
+#controls { display: contents; }
+.hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.home h1 { font-size: clamp(42px, 9.2vw, 114px); letter-spacing: -.035em; margin: 22px 0 0; }
+
+/* Kinds of show: drawings standing on a stage, with a pink spotlight on the one that's picked */
+.stage { --art: clamp(46px, 9vw, 104px); position: relative; display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 34px; }
+.stage::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--art) + 7px); height: 6px; background: var(--ink); }
+.stage button { font: 700 clamp(12px, 1.7vw, 19px)/1.2 var(--display); }
+.art { position: relative; display: flex; justify-content: center; padding-bottom: 7px; }
+.art::before { content: ""; position: absolute; bottom: 0; width: clamp(64px, 14vw, 168px); aspect-ratio: 8 / 5; opacity: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: radial-gradient(circle, var(--pink) 0 2.1px, transparent 2.6px) 0 0 / 7px 7px; }
+.art .icon { position: relative; width: var(--art); height: var(--art); stroke-width: 1.25; transform-origin: 50% 100%; transition: transform .18s ease-out; }
+.art .icon .fill { transform: translate(1px, .8px); }
+.stage button:hover .icon { transform: rotate(-5deg) scale(1.06); }
+.cap { position: relative; z-index: 1; display: block; padding-top: 9px; border-top: 6px solid transparent; }
+.cap i { font: 400 1em var(--text); color: var(--soft); }
+.stage [aria-pressed=true] .art::before { opacity: 1; }
+.stage:has([aria-pressed=true]) [aria-pressed=false] .icon { opacity: .3; }
+.stage [aria-pressed=true] .cap { border-color: var(--pink); }
+
+/* Search and menus: one frame, divided */
+.tools { position: sticky; top: 0; z-index: 9; display: flex; margin-top: 24px; padding: 10px 0; background: var(--paper); box-shadow: -12px 0 var(--paper); } /* the shadow hides the pink line, which sits slightly further left */
+.find { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 14px; border: 1.5px solid var(--ink); background: #fff; }
+.find svg { flex: none; width: 19px; height: 19px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.find input { flex: 1; width: 100%; min-width: 0; height: 44px; padding: 0 10px 0 0; border: 0; border-radius: 0; outline: 0; background: none; }
+.find:focus-within, .menu:focus-within { position: relative; z-index: 1; outline: 3px solid var(--blue); outline-offset: -1px; }
+.seg { height: 100%; padding: 0 16px; border: 1.5px solid var(--ink); border-left: 0; background: #fff; font: 600 15px var(--display); white-space: nowrap; }
+.tools > .seg { height: auto; }
+.seg:hover, .seg[aria-expanded=true] { background: var(--pink); }
+.on .seg { background: var(--ink); color: #fff; }
+.menu { position: relative; }
+.menu .seg { display: flex; align-items: center; gap: 9px; outline: 0; }
+.menu svg { width: 11px; height: 8px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.menu [aria-expanded=true] svg { transform: scaleY(-1); }
+.menu select { display: none; }
+.menu ul { position: absolute; top: calc(100% + 5px); right: 0; min-width: 100%; width: max-content; max-height: min(440px, 70vh); overflow-y: auto; padding: 6px 0; border: 1.5px solid var(--ink); background: #fff; box-shadow: 5px 5px 0 var(--pink); font: 600 16px var(--display); }
+.menu li { display: flex; justify-content: space-between; gap: 30px; padding: 7px 16px; cursor: pointer; }
+.menu li i { font: 400 17px var(--text); color: var(--soft); }
+.menu li.at { background: var(--pink); }
+.menu li.at i { color: var(--ink); }
+.menu [aria-selected=true] span { text-decoration: underline 2.5px; text-underline-offset: .2em; }
+.tools:not(.stuck) [data-menu=kind] { display: none; }
+@media (hover: none), (pointer: coarse) { /* the phone's own picker, laid invisibly over the button */
+  .menu select { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+  .menu .seg { pointer-events: none; }
+}
+
+/* The timeline */
+#list { position: relative; margin-top: 18px; }
+#stage { margin-left: -6px; padding-left: 6px; overflow-x: clip; } /* room for the pink line, which is wider than the spine */
+#flow { position: relative; }
+/* While folding, the list is pinned to the window and moved by timeline.ts */
+.live #stage { position: sticky; top: 0; height: 100vh; overflow: clip; }
+#list.live { margin-bottom: -10vh; } /* the last shows end mid-window; don't leave a big gap before the footer */
+#list.live .year > h2 { position: relative; top: 0; }
+#none { font-size: 20px; margin: 30px 0 80px; }
+.year { display: grid; grid-template-columns: var(--year) minmax(0, 1fr); }
+.year > h2 { position: sticky; top: 66px; align-self: start; margin: 0; padding-bottom: 10px; font: 800 clamp(26px, 4.8vw, 58px)/1 var(--display); letter-spacing: -.03em; }
+.year > h2 button { font: inherit; letter-spacing: inherit; }
+.year > h2 button:hover { color: var(--blue); }
+.year.quiet > h2 { font-size: clamp(19px, 2.3vw, 27px); color: var(--soft); }
+.spine { border-left: 6px solid var(--ink); padding-bottom: 20px; }
+.quiet .spine { padding-bottom: 12px; }
+.gap .spine { border-left-style: dotted; padding: 14px 0 26px 20px; }
+.masks { display: flex; gap: 14px; }
+.masks .icon { width: 28px; height: 28px; stroke-width: 1.6; }
+.month { position: relative; padding-left: 20px; }
+/* One line per label: per month while folded, per date once open */
+.month::before, #list .row::before { content: ""; position: absolute; z-index: 2; width: 20px; height: 3px; background: var(--ink); }
+.month::before { left: -6px; top: 11px; transform: translateY(calc(var(--open, 1) * (var(--tick, 26px) - 12.5px))); }
+#list .row { position: relative; }
+#list .row::before { left: -26px; top: calc(var(--tick, 20px) - 1.5px); opacity: var(--in, 1); }
+#list .row:first-child::before { display: none; }
+.tag { position: absolute; left: 20px; top: 0; font-size: 15px; line-height: 25px; color: var(--soft); opacity: calc(1 - var(--open, 1) * 4); }
+/* One pink stretch laid over the spine, fading into it at both ends. Position set by timeline.ts */
+#glow { position: absolute; z-index: 1; top: 0; width: 12px; background: var(--pink); pointer-events: none; }
+#glow.fade { -webkit-mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+
+/* One show. Always laid out open; timeline.ts shrinks it into the folded line */
+.rows { position: relative; padding: 3px 0 12px; }
+#list .rows { overflow-y: clip; overflow-x: visible; }
+.row { display: grid; grid-template-columns: 62px minmax(0, 2.4fr) minmax(0, 1fr) 110px; gap: 14px; align-items: baseline; padding: 3px 0; }
+.date { color: var(--soft); white-space: nowrap; }
+.lead { padding-left: var(--icon); font: 700 clamp(23px, 3vw, 37px)/1.06 var(--display); letter-spacing: -.02em; }
+.name { position: relative; display: inline-block; max-width: 100%; transform-origin: 0 0; overflow-wrap: break-word; }
+.js #list .name:not(.wraps) { white-space: nowrap; }
+.name.wraps { vertical-align: top; } /* lines the date up with a long title's first line; Safari cut that line off otherwise */
+.name:not(:last-child) { margin-right: .22em; }
+.name > .icon { position: absolute; left: calc(var(--icon) * -1); top: .08em; width: calc(var(--icon) - 10px); height: calc(var(--icon) - 10px); }
+.name > .icon-music { opacity: var(--in, 1); }
+.row a { color: inherit; text-decoration: underline transparent 2px; text-underline-offset: .14em; }
+.row a:hover, .row a:focus-visible { color: var(--blue); text-decoration-color: var(--blue); }
+.acts { margin: 0; padding-left: var(--icon); font-size: 16px; line-height: 1.35; color: var(--soft); }
+.acts details { display: inline; }
+.acts summary { display: inline; margin-left: .3em; color: var(--blue); text-decoration: underline; cursor: pointer; list-style: none; }
+.acts summary::-webkit-details-marker { display: none; }
+.acts details[open] summary { display: none; }
+.acts details[open]::before { content: ", "; margin-left: -.25em; }
+#list .date, #list .acts, #list .venue, #list .city, #list .comma { opacity: var(--in, 1); }
+.folded .date, .folded .acts, .folded .venue, .folded .city { pointer-events: none; }
+
+.detail { margin: 26px 0 80px; padding-top: 14px; border-top: 1.5px solid var(--ink); }
+.detail .row { grid-template-columns: 112px minmax(0, 2.4fr) minmax(0, 1fr) 110px; padding: 6px 0; }
+
+/* Narrower windows: the venue moves under the name, so names get the full width */
+@media (max-width: 960px) {
+  .row { grid-template-columns: 62px minmax(0, 1fr); gap: 0 14px; padding: 5px 0; }
+  .detail .row { grid-template-columns: 112px minmax(0, 1fr); }
+  .venue { grid-column: 2; padding-left: var(--icon); font-size: 16px; color: var(--soft); }
+  .city { display: none; }
+}
+
+@media (max-width: 700px) {
+  :root { --icon: 28px; }
+  #list:not(.live) .year > h2 { top: 62px; }
+  .cap i { display: block; }
+  .seg { padding: 0 10px; font-size: 14px; }
+  #all { display: none; }
+  .year { display: block; }
+  .year > h2 { z-index: 3; top: 0; margin-left: -6px; padding: 8px 0 6px 6px; font-size: 32px; background: var(--paper); }
+  .year.quiet > h2 { font-size: 22px; }
+  .gap h2 { display: none; }
+  .row { grid-template-columns: 50px minmax(0, 1fr); gap: 0 10px; }
+  .detail .row { display: block; padding: 10px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { .art .icon { transition: none; } }

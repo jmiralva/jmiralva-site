@@ -1,0 +1,4 @@
+# The Netlify site for shows.jmiralva.me uses this folder as its base directory
+[build]
+  command = "npm run build"
+  publish = "dist"

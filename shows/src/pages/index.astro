@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Row from '../components/Row.astro';
+import Icon from '../components/Icon.astro';
+import Menu from '../components/Menu.astro';
+import { getShows, KINDS, cityName, plural, span, type Kind, type Show } from '../lib/shows';
+
+const shows = await getShows();
+const tally = (key: (s: Show) => string) => {
+  const m = new Map<string, number>();
+  shows.forEach((s) => m.set(key(s), (m.get(key(s)) ?? 0) + 1));
+  return [...m].sort((a, b) => b[1] - a[1]);
+};
+const kinds = new Map(tally((s) => s.kind));
+const kindOptions = Object.entries(KINDS).map(([value, text]) => ({ value, text, count: kinds.get(value) ?? 0 }));
+const cityOptions = tally((s) => s.city).map(([c, count]) => ({ value: c, text: cityName(c), count }));
+const years = [...new Set(shows.map((s) => s.year))];
+const total = `${plural(shows.length, 'show')}, ${span(shows)}`;
+---
+<Base home title="Shows I’ve been to | Jorge Mir Alvarez" description={`${total}: every concert, festival and comedy night Jorge Mir Alvarez has been to.`}>
+  <h1>Shows I’ve been to</h1>
+  <p class="hidden" id="count" aria-live="polite" data-all={total}>{total}</p>
+  <div id="controls">
+    <div class="stage" role="group" aria-label="Kind of show">{kindOptions.map((k) => <button type="button" data-kind={k.value} aria-pressed="false"><span class="art"><Icon kind={k.value as Kind} /></span><span class="cap">{k.text} <i>{k.count}</i></span></button>)}</div>
+    <div class="tools">
+      <label class="find"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.500 16.500L21 21M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z" /></svg><input id="q" type="search" aria-label="Search shows" placeholder="Artist, venue or year"></label>
+      <Menu name="kind" label="Kind of show" any="Any kind" options={kindOptions} />
+      <Menu name="city" label="City" any="Any city" options={cityOptions} />
+      <button type="button" class="seg" id="all">Open everything</button>
+    </div>
+  </div>
+  <div id="list">
+    {years.map((y) => (
+      <section class="year"><h2>{y}</h2><div class="spine"><div class="month"><ul class="rows" role="list">{shows.filter((s) => s.year === y).map((s) => <Row show={s} />)}</ul></div></div></section>
+    ))}
+  </div>
+  {/* Marks the pandemic, March 2020 to September 2021 */}
+  <template id="masks"><div class="masks" role="img" aria-label="COVID-19 pandemic: 19 months without a show">{Array.from({ length: 7 }, () => <Icon kind="mask" />)}</div></template>
+  <p id="none" hidden>No shows match. Try a shorter search, or another city or kind of show.</p>
+</Base>
+<script>import '../lib/timeline';</script>

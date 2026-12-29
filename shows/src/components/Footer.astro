@@ -1,0 +1,21 @@
+---
+/* The same footer as jmiralva.me (src/layouts/BaseLayout.astro there), with its text, links and icons read from that site's files */
+import { getEntry } from 'astro:content';
+import { socialIcons } from '../../../src/data/social-icons';
+const entry = await getEntry('siteSettings', 'site');
+if (!entry) throw new Error('The footer needs src/content/settings/site.yaml from the main site.');
+const { footerHeading, footerTagline, socialLinks } = entry.data;
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <h2>{footerHeading}</h2>
+    <p class="footer-tagline">{footerTagline}</p>
+    <ul class="social-links" role="list">
+      {socialLinks.map(({ label, url, icon }) => {
+        const external = url.startsWith('http');
+        return <li><a href={url} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}><svg viewBox={socialIcons[icon].viewBox} aria-hidden="true" focusable="false"><path d={socialIcons[icon].path} /></svg><span>{label}</span></a></li>;
+      })}
+    </ul>
+    <div class="colophon"><p>© {new Date().getFullYear()} Jorge Mir Alvarez</p></div>
+  </div>
+</footer>
