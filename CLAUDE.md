@@ -27,13 +27,13 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 
 ## Tech Stack
 
-- **Framework**: Astro 5.16+ (static site generator)
+- **Framework**: Astro 7 (static site generator)
 - **Content**: Markdown for blog posts, Astro components for pages
 - **Styling**: Custom CSS with CSS variables, responsive design using media queries. Riso two-ink print look (see [Design system](context/ARCHITECTURE.md#design-system))
 - **Fonts**: Google Fonts (Bricolage Grotesque for display, Newsreader for body text)
 - **Icons**: Font Awesome Free icons embedded as inline SVGs in `src/data/social-icons.ts` (no icon font loaded)
 - **Deployment**: Netlify (configured via `netlify.toml`)
-- **Build**: Node.js (npm) with Astro CLI
+- **Build**: Node.js (npm) with Astro CLI. `.nvmrc` sets the Node version Netlify builds with; Astro 7 needs 22.23.4 or later
 
 ## Site Structure
 
@@ -68,8 +68,8 @@ This is a personal portfolio website for Jorge Mir Alvarez, a product manager ba
 │   ├── assets/             # Images for optimization (processed by Astro)
 │   │   ├── headshot.jpg    # Profile photo
 │   │   └── projects/       # Project screenshots
+│   ├── content.config.ts   # What each content file must contain
 │   └── content/
-│       ├── config.ts           # What each content file must contain
 │       ├── testimonials/       # One YAML file per testimonial
 │       ├── projects/           # One YAML file per project
 │       ├── pages/              # Each page's text (home, about, projects, testimonials, blog)
@@ -209,7 +209,7 @@ It appears on /testimonials automatically. The big opening quote is picked in `s
 
 ### The CMS
 - `/admin` is Sveltia CMS: `public/admin/index.html` loads it and `public/admin/config.yml` defines the forms. Each save is a commit straight to `main`, so **run `git fetch` before editing content**
-- The forms and the checks in `src/content/config.ts` describe the same files. Change both together
+- The forms and the checks in `src/content.config.ts` describe the same files. Change both together
 - The CMS version is pinned with an integrity hash in `index.html`. Update both at once
 - It covers blog posts, testimonials, projects, page text, the footer and social links. Menus and page layout are only in the files
 
@@ -247,6 +247,7 @@ It appears on /testimonials automatically. The big opening quote is picked in `s
 - **Design rules**: Pink (`--pink`) is decoration only and never used for text. Keep the copy free of record-sleeve puns; the music nod lives in the visuals
 - **Image locations matter**: `src/assets/` for optimized images, `public/` for static files
 - **Content collections**: Blog posts use Astro's content collections for type safety
+- **Spaces between elements**: `compressHTML: true` in `astro.config.mjs` keeps them. Astro 7's default removes them and can run words together
 - **Static output**: Site is fully static (no server-side rendering)
 - **Dependencies**: Managed via npm; keep `package.json` and `package-lock.json` in sync
 - **Git workflow**: Single `main` branch with clean commits

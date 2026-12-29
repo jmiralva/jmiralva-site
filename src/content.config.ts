@@ -1,12 +1,14 @@
 // What each kind of content file must contain. A build fails with a clear message
 // if a file is missing something required, and the last good version stays live.
 // The CMS form for the same files is public/admin/config.yml: change both together.
-import { defineCollection, reference, z } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { socialIconNames } from '../data/social-icons';
+import { z } from 'astro/zod';
+import { socialIconNames } from './data/social-icons';
 
 const blog = defineCollection({
-  type: 'content',
+  // Files starting with _ are skipped
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     /** Shows under the title on the blog page, and in search results */
@@ -28,7 +30,7 @@ const testimonials = defineCollection({
   schema: z.object({
     name: z.string(),
     /** LinkedIn profile; the name shows as plain text if this is missing */
-    nameUrl: z.string().url().optional(),
+    nameUrl: z.url().optional(),
     /**
      * Their title and company from when they worked with Jorge, not today's.
      * If it changed while they overlapped, use the most senior one they held.
@@ -54,7 +56,7 @@ const projects = defineCollection({
     summary: z.string(),
     /** Markdown, for /projects */
     description: z.string(),
-    url: z.string().url(),
+    url: z.url(),
     image: image(),
     altText: z.string(),
     /** Markdown, for /projects */
@@ -114,7 +116,7 @@ const siteSettings = singleFile('settings', 'site', {
   footerTagline: z.string(),
   socialLinks: z.array(z.object({
     label: z.string(),
-    url: z.string().url(),
+    url: z.url(),
     icon: z.enum(socialIconNames),
   }).strict()),
 });

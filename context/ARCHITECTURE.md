@@ -184,10 +184,10 @@ The site ships very little JavaScript:
 
 Blog posts use Astro's content collections for type safety and organization:
 
-**Content collection** (`src/content/config.ts`):
+**Content collection** (`src/content.config.ts`):
 ```typescript
 const blog = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     description: z.string(),
