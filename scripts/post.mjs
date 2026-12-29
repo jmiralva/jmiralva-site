@@ -9,7 +9,7 @@
 // The original file is never changed. The draft is committed from a temporary copy of
 // the latest site, so nothing else on this computer goes out with it.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -59,27 +59,48 @@ function readDate(value) {
   return date.toISOString().slice(0, 10);
 }
 
+const CODE = '^(?:```|~~~)[\\s\\S]*?^(?:```|~~~)[^\\n]*$|`[^`\\n]+`';
+
 /** Runs a change on the text, leaving code samples alone */
 const outsideCode = (text, change) =>
-  text.split(/(^(?:```|~~~)[\s\S]*?^(?:```|~~~)[^\n]*$|`[^`\n]+`)/m).map((part, i) => (i % 2 ? part : change(part))).join('');
+  text.split(new RegExp(`(${CODE})`, 'm')).map((part, i) => (i % 2 ? part : change(part))).join('');
 
-/** Finds an image next to the post, or anywhere in the same Obsidian vault */
+/**
+ * Takes out Obsidian (%% … %%) and HTML comments, which may be private. Comments and code
+ * are matched together, so a comment goes whole even when it has code inside it.
+ */
+function removeComments(text, onRemove) {
+  const result = text.replace(new RegExp(`%%[\\s\\S]*?%%|<!--[\\s\\S]*?-->|${CODE}`, 'gm'), (match) => {
+    if (!/^(%%|<!--)/.test(match)) return match;
+    onRemove();
+    return '';
+  });
+  outsideCode(result, (part) => {
+    if (/%%|<!--/.test(part)) stop('The post has a comment (%% or <!--) that is never closed, so I can\'t tell what is private. Close it or take it out. Nothing was sent.');
+    return part;
+  });
+  return result;
+}
+
+/** Finds an image in the post's folder, or anywhere in the same Obsidian vault. Never outside them. */
 function findImage(name, postFile) {
   let decoded = name;
   try { decoded = decodeURIComponent(name); } catch { /* a name with a plain % in it */ }
+  const folder = realpathSync(path.dirname(postFile));
+  let root = folder;
+  while (!existsSync(path.join(root, '.obsidian')) && root !== path.dirname(root)) root = path.dirname(root);
+  if (!existsSync(path.join(root, '.obsidian'))) root = folder;
+
+  const allowed = (p) => {
+    const real = realpathSync(p);
+    if (!real.startsWith(root + path.sep)) stop(`The post uses an image from outside its folder:\n  ${real}\nCopy it next to the post first. Nothing was sent.`);
+    return real;
+  };
   for (const n of [name, decoded]) {
-    const beside = path.resolve(path.dirname(postFile), n.replace(/^~(?=\/)/, homedir()));
-    if (isFile(beside)) return beside;
-    const below = path.join(path.dirname(postFile), n);
-    if (isFile(below)) return below;
+    const typed = n.replace(/^~(?=\/)/, homedir());
+    for (const p of [path.resolve(folder, typed), path.join(folder, n), path.join(root, n)]) if (isFile(p)) return allowed(p);
   }
-  let vault = path.dirname(postFile);
-  while (!existsSync(path.join(vault, '.obsidian'))) {
-    if (vault === path.dirname(vault)) return null;
-    vault = path.dirname(vault);
-  }
-  const inVault = path.join(vault, decoded);
-  if (isFile(inVault)) return inVault;
+  if (root === folder) return null;
   const wanted = path.basename(decoded).normalize();
   const matches = [];
   const look = (dir) => {
@@ -87,10 +108,10 @@ function findImage(name, postFile) {
       if (entry.name.startsWith('.')) continue;
       const p = path.join(dir, entry.name);
       if (entry.isDirectory()) look(p);
-      else if (entry.name.normalize() === wanted) matches.push(p);
+      else if (entry.isFile() && entry.name.normalize() === wanted) matches.push(p);
     }
   };
-  look(vault);
+  look(root);
   if (matches.length > 1) stop(`More than one image is called "${wanted}":\n  ${matches.join('\n  ')}\nRename one, or use its full path in the post.`);
   return matches[0] ?? null;
 }
@@ -120,26 +141,23 @@ async function main() {
   if (!slug) stop('The title needs at least one letter or number, to make the page address.');
   if (!body) stop('The file has no text besides its title.');
 
-  // Obsidian extras that would show up as stray symbols, or were never meant to be public
-  body = outsideCode(body, (text) => text.replace(/%%[\s\S]*?%%/g, () => {
-    notes.push('Left out an Obsidian comment (%% … %%)');
-    return '';
-  }));
+  body = removeComments(body, () => notes.push('Left out a comment (%% … %% or <!-- … -->)')).trim();
+  if (!body) stop('The file has no text besides its title.');
 
   // Images: find each one, and point the post at the copy on the site
   const images = new Map();
   const missing = [];
   const addImage = (ref) => {
+    if (!IMAGE.test(ref)) stop(`The post shows "${ref}" as an image, but it isn't one. Nothing was sent.`);
     const source = findImage(ref, file);
     if (!source) { missing.push(ref); return ref; }
     if (/\.heic$/i.test(source)) stop(`${path.basename(source)} is a HEIC photo, which browsers can't show. Export it as JPEG first.`);
     if (!images.has(source)) {
-      const keep = source.match(/\.(gif|svg)$/i)?.[0].toLowerCase();
       const base = `${slug}-${slugify(path.basename(source).replace(/\.\w+$/, '')) || 'image'}`;
       const taken = [...images.values()];
       let name = base;
       for (let n = 2; taken.some((t) => t.startsWith(`${name}.`)); n += 1) name = `${base}-${n}`;
-      images.set(source, name + (keep ?? '.webp'));
+      images.set(source, `${name}.webp`);
     }
     return `/images/${images.get(source)}`;
   };
@@ -173,7 +191,7 @@ async function main() {
   if (ignored.length) notes.push(`Left out these properties: ${ignored.join(', ')}`);
   const pubDate = readDate(props.pubDate ?? props.date);
 
-  console.log(`\nTitle:    ${title}\nAddress:  jmiralva.me/blog/${slug}/ (once published)\nDate:     ${pubDate}\nImages:   ${images.size || 'none'}`);
+  console.log(`\nTitle:    ${title}\nAddress:  jmiralva.me/blog/${slug}/ (once published)\nDate:     ${pubDate}\nImages:   ${[...images.keys()].join('\n          ') || 'none'}`);
 
   // Check against the latest site before asking for anything
   try { git(['fetch', '--quiet', 'origin', 'main']); } catch (e) { stop(`Couldn't get the latest version from GitHub.\n${e.stderr ?? e.message}`); }
@@ -215,13 +233,13 @@ async function main() {
       const to = `public/images/${name}`;
       if (existsSync(path.join(copy, to))) stop(`The site already has an image called ${name}. Rename ${path.basename(source)} and try again. Nothing was sent.`);
       mkdirSync(path.join(copy, 'public/images'), { recursive: true });
-      let data = readFileSync(source);
-      // Same size limits as uploads in the editor. This also removes hidden photo data such as location.
-      if (name.endsWith('.webp')) {
-        try {
-          data = await sharp(data).rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 90 }).toBuffer();
-        } catch (e) { stop(`${path.basename(source)} can't be read as an image: ${e.message}`); }
-      }
+      // Redrawing every image keeps to the editor's size limits, and drops hidden data
+      // such as a photo's location or a script inside an SVG
+      let data;
+      try {
+        data = await sharp(readFileSync(source), { animated: /\.gif$/i.test(source) })
+          .rotate().resize(2000, 2000, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 90 }).toBuffer();
+      } catch (e) { stop(`${path.basename(source)} can't be read as an image: ${e.message}`); }
       writeFileSync(path.join(copy, to), data);
       added.push(to);
     }
