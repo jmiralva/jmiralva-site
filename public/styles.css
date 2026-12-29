@@ -844,7 +844,9 @@ h1, h2, h3, h4 {
         padding-top: 8px;
         padding-bottom: 4px;
     }
-    .nav-links { gap: 20px; }
+    .site-nav nav { width: 100%; }
+    .nav-links { justify-content: space-between; gap: 6px; max-width: 420px; } /* five links have to fit a small phone */
+    .nav-links a { font-size: clamp(.875rem, 4vw, 1.0625rem); }
     .wordmark { padding-bottom: 0; }
 
     /* Footer: icons only, in one evenly spaced row; names stay for screen readers */
